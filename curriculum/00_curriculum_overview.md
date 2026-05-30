@@ -2,7 +2,7 @@
 
 ## Learning Path
 
-```
+```text
 [Module 01] Foundations — What FEA is, math prerequisites, the big picture
       ↓
 [Module 02] 1D FEA — Springs, bars, trusses; build a solver from scratch
@@ -23,8 +23,8 @@
 ## Estimated Time per Module
 
 | Module | Estimated Time | Key Skills Gained |
-|--------|---------------|-------------------|
-| 01 Foundations | 3–5 hours | FEA concepts, variational principle, Python setup |
+| ------ | -------------- | ----------------- |
+| 01 Foundations | 5–8 hours | Strong/weak form, Sobolev spaces, Galerkin method, piecewise polynomials, convergence theory, Python setup |
 | 02 1D FEA | 5–8 hours | Assembly, BCs, NumPy solver from scratch |
 | 03 2D FEA | 6–10 hours | CST, Q4, Gauss quadrature, isoparametric |
 | 04 Structural | 6–10 hours | Beams, 3D solids, gmsh meshing, scikit-fem |
@@ -59,15 +59,26 @@ You want to know how a bridge deforms under load. You can't solve the continuous
 
 That's it. Everything in the curriculum is a refinement of one of these six steps.
 
+## Mathematical Foundations (Module 1 Lessons 1.5–1.7)
+
+Before writing a single stiffness matrix, Module 1 builds the mathematical bedrock:
+
+| Lesson | Concept | Why it matters |
+| ------ | ------- | -------------- |
+| 1.5 | Strong form → Weak form (integration by parts) | Explains why FEA uses integrals, not pointwise equations |
+| 1.6 | L², H¹, Sobolev spaces, Hilbert spaces, Lax-Milgram | Defines what "solution" means; why displacements are C⁰ but stresses can jump |
+| 1.7 | Galerkin method, hat functions, P1/P2, convergence O(hᵏ) | Derives the stiffness matrix from first principles; explains mesh refinement |
+
 ## Where Each Module Fits in the Pipeline
 
-```
-Step 1 (Divide)        ← Module 03, 04, 06 (meshing)
-Step 2 (Approximate)   ← Module 02, 03 (shape functions, elements)
-Step 3 (Assemble)      ← Module 02, 03 (assembly algorithm)
-Step 4 (BCs)           ← Module 02, 03, 04
-Step 5 (Solve)         ← Module 02 (NumPy), 06 (FEniCSx/scikit-fem)
-Step 6 (Recover)       ← Module 03, 04, 05
+```text
+Math foundations      ← Module 01 (Lessons 1.5–1.7: weak form, Galerkin, spaces)
+Step 1 (Divide)       ← Module 03, 04, 06 (meshing)
+Step 2 (Approximate)  ← Module 01 (Galerkin), 02, 03 (shape functions, elements)
+Step 3 (Assemble)     ← Module 02, 03 (assembly algorithm)
+Step 4 (BCs)          ← Module 02, 03, 04
+Step 5 (Solve)        ← Module 02 (NumPy), 06 (FEniCSx/scikit-fem)
+Step 6 (Recover)      ← Module 03, 04, 05
 ```
 
 ## Guiding Principles
