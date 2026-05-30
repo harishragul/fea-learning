@@ -36,7 +36,7 @@ python -c "import dolfinx; print(dolfinx.__version__)"
 
 ## Hello World: Poisson Equation
 
-Solve: `-∇²u = 1` on unit square, `u = 0` on boundary.
+Solve: $-\nabla^2 u = 1$ on unit square, $u = 0$ on boundary.
 
 ```python
 from dolfinx import mesh, fem
@@ -76,6 +76,14 @@ print(f"Max |u|: {np.max(np.abs(uh.x.array)):.6f}")
 ---
 
 ## Linear Elasticity in FEniCSx
+
+The strain and stress tensors are defined as $\varepsilon(u) = \text{sym}(\nabla u)$ and
+
+$$\sigma(u) = \lambda\,\text{tr}(\varepsilon)\,I + 2\mu\,\varepsilon$$
+
+where the Lamé constants are $\mu = E/(2(1+\nu))$ and $\lambda = E\nu/((1+\nu)(1-2\nu))$.
+
+The bilinear form is $a(u,v) = \int \nabla u \cdot \nabla v\,d\Omega$ for the Poisson problem, and $a(u,v) = \int \sigma(u):\varepsilon(v)\,d\Omega$ for elasticity.
 
 ```python
 from dolfinx import mesh, fem

@@ -9,17 +9,20 @@ Design and analyse a 2D Warren truss bridge using your from-scratch FEA solver (
 ## Problem Specification
 
 **Bridge geometry:**
+
 - Span: 10 m
 - Height: 2 m
 - 5 panels, Warren truss (alternating triangles)
-- Steel: E = 200 GPa, σ_yield = 250 MPa
+- Steel: E = 200 GPa, $\sigma_\text{yield} = 250\ \text{MPa}$
 
 **Loading:**
+
 - Self-weight: ignore (conservative)
 - Live load: 50 kN applied at each bottom chord node
 - Support conditions: pinned at left abutment, roller at right abutment
 
 **Deliverables:**
+
 1. Nodal coordinate and connectivity table
 2. Global K matrix (verify symmetry)
 3. Deformed shape plot (scale ×100)
@@ -79,9 +82,14 @@ E = 200e9; A = 5e-4   # m²
 Use the **method of sections** for a simple check:
 
 For a symmetric Warren truss under uniform load P at each bottom chord node:
-- Maximum top chord force ≈ (n/2) * P * L / (2h) (compression)
-- Maximum bottom chord force ≈ (n/2) * P * L / (2h) (tension)
-- Diagonal forces ≈ P * L / (2h * sin(θ))
+
+$$F_\text{top} \approx \frac{n}{2} \cdot \frac{P L}{2h} \quad \text{(compression)}$$
+
+$$F_\text{bottom} \approx \frac{n}{2} \cdot \frac{P L}{2h} \quad \text{(tension)}$$
+
+$$F_\text{diagonal} \approx \frac{P L}{2h \sin\theta}$$
+
+where $\theta$ is the diagonal angle and $F = \sigma A$ relates member force to stress.
 
 Your FEA result should match these within 5%.
 
@@ -97,11 +105,11 @@ Your FEA result should match these within 5%.
 
 ## Marking Criteria
 
-| Task | Points |
-|------|--------|
-| Correct K assembly | 20 |
-| Correct deformed shape | 15 |
-| Member forces match analytical (±5%) | 25 |
-| Safety factor table | 15 |
-| Deformed shape plot (quality) | 15 |
-| Extension / discussion | 10 |
+| Task                                  | Points |
+|---------------------------------------|--------|
+| Correct K assembly                    | 20     |
+| Correct deformed shape                | 15     |
+| Member forces match analytical (±5%)  | 25     |
+| Safety factor table                   | 15     |
+| Deformed shape plot (quality)         | 15     |
+| Extension / discussion                | 10     |

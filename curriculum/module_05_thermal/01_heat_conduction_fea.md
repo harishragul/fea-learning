@@ -6,30 +6,25 @@ FEA isn't just for structural problems. The same mathematical machinery — weak
 
 Heat flows from hot to cold, just like water flows downhill. The governing equation (Fourier's law + energy balance) is:
 
-```
--∇·(k ∇T) = Q   in Ω
-```
+$$-\nabla \cdot (k\, \nabla T) = Q \quad \text{in } \Omega$$
 
-Where `k` = thermal conductivity, `T` = temperature field, `Q` = heat source.
+Where $k$ = thermal conductivity, $T$ = temperature field, $Q$ = heat source.
 
-Compare to structural: `-∇·σ = b`. Same mathematical structure — divergence of a flux = source.
+Compare to structural: $-\nabla \cdot \boldsymbol{\sigma} = \mathbf{b}$. Same mathematical structure — divergence of a flux = source.
 
 ---
 
 ## The Weak Form
 
-Multiply by test function `v` and integrate:
+Multiply by test function $v$ and integrate:
 
-```
-∫ k ∇T·∇v dΩ = ∫ Qv dΩ + ∫ q_n v dΓ
-```
+$$\int_\Omega k\, \nabla T \cdot \nabla v\, d\Omega = \int_\Omega Q v\, d\Omega + \int_\Gamma q_n\, v\, d\Gamma$$
 
-This gives the same `[K]{T} = {F}` structure:
+This gives the same $[K]\{T\} = \{F\}$ structure:
 
-```
-Kij = ∫ k (∇Ni)·(∇Nj) dΩ   ← "thermal stiffness" (conductance matrix)
-Fi  = ∫ Q Ni dΩ + ∫ q_n Ni dΓ  ← heat source + boundary flux
-```
+$$K_{ij} = \int_\Omega k\, (\nabla N_i) \cdot (\nabla N_j)\, d\Omega \qquad \text{("thermal stiffness" / conductance matrix)}$$
+
+$$F_i = \int_\Omega Q\, N_i\, d\Omega + \int_\Gamma q_n\, N_i\, d\Gamma \qquad \text{(heat source + boundary flux)}$$
 
 ---
 
@@ -65,8 +60,8 @@ def thermal_conductance_cst(coords, k):
 | BC type | Name | Meaning |
 |---------|------|---------|
 | Prescribed T | Dirichlet | Fixed temperature (e.g. T=100°C at surface) |
-| Prescribed flux | Neumann | Known heat flux q_n at boundary |
-| Convection | Robin | q = h(T - T_inf): heat transfer coefficient |
+| Prescribed flux | Neumann | Known heat flux $q_n$ at boundary |
+| Convection | Robin | $q = h(T - T_\infty)$: heat transfer coefficient |
 
 ```python
 # Convection: adds to both K and F
@@ -124,14 +119,14 @@ plt.legend(); plt.title('Heat Conduction Rod'); plt.show()
 
 ## Teach-Back Prompt
 
-> "Compare the thermal stiffness matrix `∫ k ∇N·∇N dΩ` to the structural stiffness matrix `∫ Bᵀ D B dΩ`. What is the same? What is different? What plays the role of the D matrix in thermal analysis?"
+> "Compare the thermal stiffness matrix $\int k\, \nabla N \cdot \nabla N\, d\Omega$ to the structural stiffness matrix $\int B^T D B\, d\Omega$. What is the same? What is different? What plays the role of the D matrix in thermal analysis?"
 
 ---
 
 ## Key Takeaways
 
-- Thermal FEA: same `[K]{T} = {F}` structure as structural. Only the physics changes.
-- Thermal K = conductance matrix: `Kij = ∫ k ∇Ni·∇Nj dΩ`.
+- Thermal FEA: same $[K]\{T\} = \{F\}$ structure as structural. Only the physics changes.
+- Thermal K = conductance matrix: $K_{ij} = \int k\, \nabla N_i \cdot \nabla N_j\, d\Omega$.
 - Three BC types: Dirichlet (fixed T), Neumann (fixed flux), Robin (convection).
 - Convection adds both a stiffness term (to K) and a load term (to F).
-- Once you master structural FEA, thermal analysis is just swapping `σ = D ε` for `q = -k ∇T`.
+- Once you master structural FEA, thermal analysis is just swapping $\boldsymbol{\sigma} = D\varepsilon$ for $\mathbf{q} = -k\,\nabla T$.

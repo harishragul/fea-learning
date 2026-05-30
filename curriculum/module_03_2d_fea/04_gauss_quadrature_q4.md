@@ -2,9 +2,9 @@
 
 ## The Plain-English Hook
 
-For Q4 elements (and any isoparametric element), B depends on (ξ,η), so we can't integrate `∫ Bᵀ D B |det J| dξ dη` analytically. We need numerical integration.
+For Q4 elements (and any isoparametric element), B depends on $(\xi,\eta)$, so we can't integrate $\int B^T D B\, |\det J|\, d\xi\, d\eta$ analytically. We need numerical integration.
 
-The naive approach: evaluate the integrand on a regular grid and sum. But there's a smarter way: **Gauss quadrature**. It chooses the integration points and weights very carefully so that a polynomial of degree 2n-1 is integrated exactly with just n points per direction. For Q4, 2 Gauss points per direction (4 total) integrate everything exactly for non-distorted elements.
+The naive approach: evaluate the integrand on a regular grid and sum. But there's a smarter way: **Gauss quadrature**. It chooses the integration points and weights very carefully so that a polynomial of degree $2n-1$ is integrated exactly with just $n$ points per direction. For Q4, 2 Gauss points per direction (4 total) integrate everything exactly for non-distorted elements.
 
 Analogy: instead of taking the average of 100 equally-spaced samples across a function, Gauss quadrature uses 2 strategically chosen points that give the exact integral for any polynomial up to degree 3. It's like knowing exactly which two spots to measure to get the perfect average.
 
@@ -12,13 +12,13 @@ Analogy: instead of taking the average of 100 equally-spaced samples across a fu
 
 ## Gauss Points and Weights
 
-For 1D Gauss quadrature over [-1, 1]:
+For 1D Gauss quadrature over $[-1, 1]$:
 
-| n points | Points ξᵢ | Weights wᵢ |
+| n points | Points $\xi_i$ | Weights $w_i$ |
 |----------|-----------|-----------|
 | 1 | 0 | 2 |
-| 2 | ±1/√3 ≈ ±0.5774 | 1, 1 |
-| 3 | 0, ±√(3/5) | 8/9, 5/9, 5/9 |
+| 2 | $\pm 1/\sqrt{3} \approx \pm 0.5774$ | 1, 1 |
+| 3 | $0,\ \pm\sqrt{3/5}$ | 8/9, 5/9, 5/9 |
 
 For 2D: use tensor product of 1D rules.
 
@@ -67,7 +67,9 @@ def Q4_stiffness(coords, D, t=1.0, n_gauss=2):
     return ke
 ```
 
-That's it. The integral `∫∫ Bᵀ D B t |J| dξ dη` becomes a weighted sum over Gauss points.
+That's it. The integral $\iint B^T D B\, t\, |J|\, d\xi\, d\eta$ becomes a weighted sum over Gauss points:
+
+$$k_e = \sum_i w_i\, t\, |\det J(\xi_i, \eta_i)|\, B^T(\xi_i,\eta_i)\, D\, B(\xi_i,\eta_i)$$
 
 ---
 
@@ -140,8 +142,8 @@ for i, (x, y) in enumerate(nodes):
 
 ## Key Takeaways
 
-- Gauss quadrature evaluates an integral as a weighted sum at optimally chosen points: `∫ f ≈ Σ wᵢ f(ξᵢ, ηᵢ)`.
-- 2×2 Gauss rule (4 points) integrates Q4 stiffness exactly for parallelogram shapes.
-- The Q4 stiffness loop: for each Gauss point, compute B and det(J), accumulate `w * t * detJ * Bᵀ D B`.
+- Gauss quadrature evaluates an integral as a weighted sum at optimally chosen points: $\int f \approx \sum_i w_i\, f(\xi_i, \eta_i)$.
+- $2\times2$ Gauss rule (4 points) integrates Q4 stiffness exactly for parallelogram shapes.
+- The Q4 stiffness loop: for each Gauss point, compute B and $\det(J)$, accumulate $w\, t\, \det J\, B^T D B$.
 - CST is first-order accurate (constant strain). Q4 is second-order accurate (linear strain variation). Q4 is always preferred in production.
-- For heavily distorted elements, use more Gauss points. `det(J) < 0` means inverted element — fix the mesh.
+- For heavily distorted elements, use more Gauss points. $\det(J) < 0$ means inverted element — fix the mesh.

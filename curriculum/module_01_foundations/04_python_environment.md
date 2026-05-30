@@ -69,7 +69,7 @@ In this course, exercises live under `exercises/` and follow this structure.
 
 ## The One-Spring Verification
 
-This is the "Hello World" of FEA. A single spring with one fixed end and a force at the other. Analytical answer: `u = F/k`.
+This is the "Hello World" of FEA. A single spring with one fixed end and a force at the other. Analytical answer: $u = F/k$.
 
 ```python
 import numpy as np
@@ -158,8 +158,8 @@ Run the spring verification above, then answer:
 
 Modify the spring verification:
 
-1. Change `k = 500` and `F = 100` to values of your choice. Confirm FEA still matches `u = F/k`.
-2. Add a second spring in series: node 0 fixed, spring 1 (k1) between nodes 0-1, spring 2 (k2) between nodes 1-2, force F at node 2. Build K by hand (3×3), apply BCs, solve, verify against `u_total = F*(1/k1 + 1/k2)`.
+1. Change `k = 500` and `F = 100` to values of your choice. Confirm FEA still matches $u = F/k$.
+2. Add a second spring in series: node 0 fixed, spring 1 ($k_1$) between nodes 0-1, spring 2 ($k_2$) between nodes 1-2, force $F$ at node 2. Build K by hand (3×3), apply BCs, solve, verify against $u_\text{total} = F(1/k_1 + 1/k_2)$.
 3. Plot the deformed configuration for the 2-spring system.
 
 If you can do step 2 from scratch without looking at notes, you understand the FEA assembly process.

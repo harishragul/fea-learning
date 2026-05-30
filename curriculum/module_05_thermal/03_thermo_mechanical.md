@@ -8,30 +8,29 @@ When you heat a metal rod, it expands. That expansion causes stresses if the rod
 
 ## Thermal Strain
 
-When temperature changes by ΔT, a material expands:
-```
-ε_thermal = α * ΔT   (1D)
-{ε_thermal} = α * ΔT * {1, 1, 0}   (2D plane stress: no thermal shear)
-```
+When temperature changes by $\Delta T$, a material expands:
 
-Where `α` = coefficient of thermal expansion (e.g., 12×10⁻⁶ /°C for steel).
+$$\varepsilon_\text{thermal} = \alpha\,\Delta T \quad \text{(1D)}$$
+
+$$\{\varepsilon_\text{thermal}\} = \alpha\,\Delta T\begin{bmatrix}1\\1\\0\end{bmatrix} \quad \text{(2D plane stress: no thermal shear)}$$
+
+Where $\alpha$ = coefficient of thermal expansion (e.g., 12×10⁻⁶ /°C for steel).
 
 ---
 
 ## Modified FEA Equation
 
 The total strain = mechanical + thermal:
-```
-{ε} = {ε_mech} + {ε_thermal}
-{σ} = [D]({ε} - {ε_thermal})
-```
+
+$$\{\varepsilon\} = \{\varepsilon_\text{mech}\} + \{\varepsilon_\text{thermal}\}$$
+
+$$\{\sigma\} = [D](\{\varepsilon\} - \{\varepsilon_\text{thermal}\})$$
 
 This modifies the load vector:
-```
-[K]{u} = {F_ext} + {F_thermal}
 
-F_thermal = ∫ Bᵀ D {ε_thermal} dV = ∫ Bᵀ D (α ΔT) {1,1,0}ᵀ dV
-```
+$$[K]\{u\} = \{F_\text{ext}\} + \{F_\text{thermal}\}$$
+
+$$F_\text{thermal} = \int B^T D\,\{\varepsilon_\text{thermal}\}\,dV = \int B^T D\,(\alpha\,\Delta T)\begin{bmatrix}1\\1\\0\end{bmatrix}dV$$
 
 ```python
 def thermal_load_vector_cst(coords, D, alpha, delta_T, t=1.0):
@@ -141,8 +140,8 @@ print(f"FEA thermal stress: {sigma_fea/1e6:.1f} MPa  (analytical: {sigma_thermal
 
 ## Key Takeaways
 
-- Thermal strain = `α ΔT`. For plane stress, thermal strain vector = `α ΔT [1, 1, 0]ᵀ`.
-- Thermal loads modify F, not K: `F_thermal = ∫ Bᵀ D (α ΔT) dV`.
+- Thermal strain = $\alpha\,\Delta T$. For plane stress, thermal strain vector = $\alpha\,\Delta T\,[1,\,1,\,0]^T$.
+- Thermal loads modify F, not K: $F_\text{thermal} = \int B^T D\,(\alpha\,\Delta T)\,dV$.
 - One-way coupling: solve thermal → compute nodal temperatures → compute thermal loads → solve structural.
-- Constrained thermal expansion → compressive stress (or tensile if cooling).
+- Constrained thermal expansion → compressive stress $\sigma = -E\alpha\,\Delta T$ (or tensile if cooling).
 - Always check: does the thermal stress push material above yield? This is a common cause of weld cracking, pipe failures, and PCB delamination.

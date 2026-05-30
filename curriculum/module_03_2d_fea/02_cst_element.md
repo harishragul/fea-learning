@@ -10,36 +10,29 @@ Think of tiling a floor with triangular tiles. Each tile is flat. The floor migh
 
 ## Shape Functions for CST
 
-The CST has 3 nodes, so 3 shape functions N1, N2, N3. Each equals 1 at its own node and 0 at the others.
+The CST has 3 nodes, so 3 shape functions $N_1$, $N_2$, $N_3$. Each equals 1 at its own node and 0 at the others.
 
-For a triangle with nodes at (x1,y1), (x2,y2), (x3,y3), the shape functions are linear in x and y:
+For a triangle with nodes at $(x_1,y_1)$, $(x_2,y_2)$, $(x_3,y_3)$, the shape functions are linear in $x$ and $y$:
 
-```
-N1(x,y) = (a1 + b1*x + c1*y) / (2*A)
-N2(x,y) = (a2 + b2*x + c2*y) / (2*A)
-N3(x,y) = (a3 + b3*x + c3*y) / (2*A)
+$$N_1(x,y) = \frac{a_1 + b_1 x + c_1 y}{2A}, \quad N_2(x,y) = \frac{a_2 + b_2 x + c_2 y}{2A}, \quad N_3(x,y) = \frac{a_3 + b_3 x + c_3 y}{2A}$$
 
-where A = triangle area = 0.5 * |det([[1,x1,y1],[1,x2,y2],[1,x3,y3]])|
+where $A$ = triangle area $= \tfrac{1}{2}\left|\det\begin{bmatrix}1&x_1&y_1\\1&x_2&y_2\\1&x_3&y_3\end{bmatrix}\right|$, and
 
-b1 = y2 - y3,   b2 = y3 - y1,   b3 = y1 - y2
-c1 = x3 - x2,   c2 = x1 - x3,   c3 = x2 - x1
-```
+$$b_1 = y_2 - y_3, \quad b_2 = y_3 - y_1, \quad b_3 = y_1 - y_2$$
 
-These are also called **area coordinates** L1, L2, L3 (or barycentric coordinates). A point inside the triangle has L1+L2+L3 = 1.
+$$c_1 = x_3 - x_2, \quad c_2 = x_1 - x_3, \quad c_3 = x_2 - x_1$$
+
+These are also called **area coordinates** $L_1$, $L_2$, $L_3$ (or barycentric coordinates). A point inside the triangle has $L_1 + L_2 + L_3 = 1$.
 
 ---
 
 ## The B Matrix for CST
 
-The B matrix maps nodal displacements to strains. For a 2D element with DOFs [u1, v1, u2, v2, u3, v3]:
+The B matrix maps nodal displacements to strains. For a 2D element with DOFs $[u_1, v_1, u_2, v_2, u_3, v_3]$:
 
-```
-{ε} = {εx, εy, γxy} = [B] {ue}
+$$\{\varepsilon\} = \{\varepsilon_x,\ \varepsilon_y,\ \gamma_{xy}\} = [B]\{u_e\}$$
 
-B = 1/(2A) * [b1,  0, b2,  0, b3,  0]
-             [ 0, c1,  0, c2,  0, c3]
-             [c1, b1, c2, b2, c3, b3]
-```
+$$B = \frac{1}{2A} \begin{bmatrix} b_1 & 0 & b_2 & 0 & b_3 & 0 \\ 0 & c_1 & 0 & c_2 & 0 & c_3 \\ c_1 & b_1 & c_2 & b_2 & c_3 & b_3 \end{bmatrix}$$
 
 Note: B is **constant** for a CST element (doesn't depend on x or y). That's why the strain is constant inside each element. Good: fast to compute. Bad: poor accuracy, need fine mesh.
 
@@ -78,7 +71,11 @@ def cst_stiffness(coords, D, t=1.0):
     return ke
 ```
 
-Because B is constant, the integral reduces to `ke = t * A * Bᵀ D B`. No Gauss quadrature needed — this is the main simplicity of the CST.
+Because B is constant, the integral reduces to:
+
+$$k_e = t\, A\, B^T D B$$
+
+No Gauss quadrature needed — this is the main simplicity of the CST.
 
 ---
 
@@ -146,8 +143,8 @@ print(f"Von Mises: {vm/1e6:.2f} MPa")
 
 ## Key Takeaways
 
-- CST has 3 nodes, 6 DOFs (2 per node: u and v). The stiffness matrix is 6×6.
+- CST has 3 nodes, 6 DOFs (2 per node: u and v). The stiffness matrix is $6\times6$.
 - The B matrix is **constant** inside the element — strain doesn't vary within a CST.
-- `ke = t * A * Bᵀ D B` — no integration needed because B is constant.
-- Stress recovery: `ε = B @ u_element`, `σ = D @ ε`, then Von Mises = `√(σx²-σxσy+σy²+3τxy²)`.
+- $k_e = t\, A\, B^T D B$ — no integration needed because B is constant.
+- Stress recovery: $\varepsilon = B\, u_e$, $\sigma = D\varepsilon$, then Von Mises $= \sqrt{\sigma_x^2 - \sigma_x\sigma_y + \sigma_y^2 + 3\tau_{xy}^2}$.
 - The CST is only exact for problems with uniform strain fields. For varying strain, use many small elements.

@@ -2,27 +2,27 @@
 
 ## The Plain-English Hook
 
-A bar element only stretches. A beam element can also bend. Think of a diving board: it deflects downward and rotates at the tip. To capture bending, each beam node needs two DOFs: **transverse displacement** (v) and **rotation** (θ). This doubles the complexity but captures the physics of every beam, frame, and skeleton structure.
+A bar element only stretches. A beam element can also bend. Think of a diving board: it deflects downward and rotates at the tip. To capture bending, each beam node needs two DOFs: **transverse displacement** ($v$) and **rotation** ($\theta$). This doubles the complexity but captures the physics of every beam, frame, and skeleton structure.
 
 ---
 
 ## Degrees of Freedom
 
 For a 2-node Euler-Bernoulli beam element in 2D:
-- Node i: `vi` (transverse deflection), `θi` (rotation = dv/dx)
-- Node j: `vj`, `θj`
+
+- Node i: $v_i$ (transverse deflection), $\theta_i$ (rotation = $dv/dx$)
+- Node j: $v_j$, $\theta_j$
 - 4 DOFs total per element
 
 The displacement field uses **cubic Hermite polynomials** (not linear like the bar):
-```
-v(x) = N1(x)*v1 + N2(x)*θ1 + N3(x)*v2 + N4(x)*θ2
-```
+
+$$v(x) = N_1(x)\,v_1 + N_2(x)\,\theta_1 + N_3(x)\,v_2 + N_4(x)\,\theta_2$$
 
 ---
 
 ## Element Stiffness Matrix
 
-For a beam of length L, Young's modulus E, and second moment of area I:
+For a beam of length $L$, Young's modulus $E$, and second moment of area $I$:
 
 ```python
 import numpy as np
@@ -40,6 +40,8 @@ def beam_stiffness(E, I, L):
         [6*L, 2*L**2, -6*L, 4*L**2]
     ])
 ```
+
+The prefactor is $EI/L^3$. The $12$ terms resist transverse forces; the $4L^2$ terms resist moments.
 
 ---
 
@@ -69,14 +71,17 @@ v_anal = P * L**3 / (3 * E * I)
 print(f"Analytical:     {v_anal*1000:.4f} mm")
 ```
 
+The analytical tip deflection is $v_\text{tip} = PL^3/(3EI)$. A single Euler-Bernoulli beam element matches this exactly because cubic Hermite polynomials are the exact solution to the beam equation.
+
 ---
 
 ## Frame Elements (Combined Axial + Bending)
 
 For a full 2D frame element, combine bar (axial) and beam (bending):
-- 6 DOFs per element: `[u1, v1, θ1, u2, v2, θ2]`
-- Stiffness matrix combines EA/L (axial) and EI terms (bending) on the block diagonal
-- Coordinate transformation needed for inclined members (same T matrix as truss, extended to 6×6)
+
+- 6 DOFs per element: $[u_1, v_1, \theta_1, u_2, v_2, \theta_2]$
+- Stiffness matrix combines $EA/L$ (axial) and $EI$ terms (bending) on the block diagonal
+- Coordinate transformation needed for inclined members (same T matrix as truss, extended to $6\times6$)
 
 ---
 
@@ -88,8 +93,8 @@ For a full 2D frame element, combine bar (axial) and beam (bending):
 
 ## Key Takeaways
 
-- Beam element has 4 DOFs: `[v1, θ1, v2, θ2]`. Stiffness matrix is 4×4.
-- The `12` terms resist transverse forces; the `4L²` terms resist moments; cross terms couple force and moment.
+- Beam element has 4 DOFs: $[v_1, \theta_1, v_2, \theta_2]$. Stiffness matrix is $4\times4$.
+- The $12$ terms resist transverse forces; the $4L^2$ terms resist moments; cross terms couple force and moment.
 - For a single-element cantilever, FEA matches the analytical solution **exactly** because the cubic shape functions are exact for Euler-Bernoulli theory.
 - Frame elements add axial DOFs, giving 6 DOFs per 2D element.
 - Always check the sign convention: positive rotation = counterclockwise, positive displacement = upward.

@@ -2,34 +2,29 @@
 
 ## The Plain-English Hook
 
-The weak form says: find `u ∈ H¹₀` such that `a(u,v) = L(v)` for all `v ∈ H¹₀`. But H¹₀ is an infinite-dimensional space — we can't work with infinitely many unknowns on a computer.
+The weak form says: find $u \in H^1_0$ such that $a(u,v) = L(v)$ for all $v \in H^1_0$. But $H^1_0$ is an infinite-dimensional space — we can't work with infinitely many unknowns on a computer.
 
-The **Galerkin method** is the big idea that makes FEA computable: replace the infinite-dimensional space H¹₀ with a finite-dimensional subspace V_h. Instead of searching over all functions, search over a finite set of carefully chosen **basis functions** — the **piecewise polynomials**.
+The **Galerkin method** is the big idea that makes FEA computable: replace the infinite-dimensional space $H^1_0$ with a finite-dimensional subspace $V_h$. Instead of searching over all functions, search over a finite set of carefully chosen **basis functions** — the **piecewise polynomials**.
 
 Analogy: you want to describe any face using photographs. The exact face lives in a high-dimensional space. The Galerkin method says: build a finite collection of "basis faces" (eigenfaces), and approximate any face as a linear combination of those. FEA uses hat functions (or higher-order polynomials) as the basis faces for the displacement field.
 
 ---
 
-## Step 1: The Finite-Dimensional Subspace V_h
+## Step 1: The Finite-Dimensional Subspace $V_h$
 
-Given a mesh with N+1 nodes at `x₀, x₁, ..., x_N` (with `x₀=0, x_N=1` on the boundary):
+Given a mesh with $N+1$ nodes at $x_0, x_1, \ldots, x_N$ (with $x_0=0$, $x_N=1$ on the boundary):
 
-```
-V_h = span{ φ₁, φ₂, ..., φ_{N-1} }
-```
+$$V_h = \text{span}\{\varphi_1, \varphi_2, \ldots, \varphi_{N-1}\}$$
 
-where each `φᵢ` is a **hat function** (piecewise linear, equals 1 at node i, 0 at all other nodes).
+where each $\varphi_i$ is a **hat function** (piecewise linear, equals 1 at node $i$, 0 at all other nodes).
 
-```
-φᵢ(x) = { (x - x_{i-1}) / h    for x in [x_{i-1}, xᵢ]
-          { (x_{i+1} - x) / h   for x in [xᵢ, x_{i+1}]
-          { 0                    otherwise
-```
+$$\varphi_i(x) = \begin{cases} \dfrac{x - x_{i-1}}{h} & x \in [x_{i-1}, x_i] \\[6pt] \dfrac{x_{i+1} - x}{h} & x \in [x_i, x_{i+1}] \\[4pt] 0 & \text{otherwise} \end{cases}$$
 
 Key properties:
-- `φᵢ(xⱼ) = δᵢⱼ` (Kronecker delta — 1 if i=j, 0 otherwise)
-- `Σᵢ φᵢ(x) = 1` (partition of unity — the basis functions sum to 1 everywhere)
-- `φᵢ` is continuous and piecewise linear → in H¹₀ ✓
+
+- $\varphi_i(x_j) = \delta_{ij}$ (Kronecker delta — 1 if $i=j$, 0 otherwise)
+- $\sum_i \varphi_i(x) = 1$ (partition of unity — the basis functions sum to 1 everywhere)
+- $\varphi_i$ is continuous and piecewise linear → in $H^1_0$ ✓
 
 ```python
 import numpy as np
@@ -62,70 +57,57 @@ plt.tight_layout(); plt.show()
 
 ## Step 2: The Galerkin Approximation
 
-The approximate solution lives in V_h:
+The approximate solution lives in $V_h$:
 
-```
-u_h(x) = Σᵢ uᵢ φᵢ(x)      (sum over interior nodes)
-```
+$$u_h(x) = \sum_i u_i\,\varphi_i(x) \quad \text{(sum over interior nodes)}$$
 
-The unknowns `uᵢ` are the nodal values — the coefficients of the basis functions. Finding them is the FEA problem.
+The unknowns $u_i$ are the nodal values — the coefficients of the basis functions. Finding them is the FEA problem.
 
-**Galerkin condition:** The weak form must hold for all test functions in V_h:
+**Galerkin condition:** The weak form must hold for all test functions in $V_h$:
 
-```
-Find u_h ∈ V_h such that:
-  a(u_h, v_h) = L(v_h)   for all v_h ∈ V_h
-```
+> Find $u_h \in V_h$ such that $a(u_h, v_h) = L(v_h)$ for all $v_h \in V_h$.
 
-Since any `v_h = Σⱼ vⱼ φⱼ`, it suffices to test with each basis function φⱼ individually:
+Since any $v_h = \sum_j v_j\,\varphi_j$, it suffices to test with each basis function $\varphi_j$ individually:
 
-```
-a(u_h, φⱼ) = L(φⱼ)   for j = 1, 2, ..., N-1
-```
+$$a(u_h, \varphi_j) = L(\varphi_j) \quad \text{for } j = 1, 2, \ldots, N-1$$
 
 ---
 
 ## Step 3: From Integrals to the Stiffness Matrix
 
-Substitute `u_h = Σᵢ uᵢ φᵢ` and use linearity of a(·,·):
+Substitute $u_h = \sum_i u_i\,\varphi_i$ and use linearity of $a(\cdot,\cdot)$:
 
-```
-Σᵢ uᵢ a(φᵢ, φⱼ) = L(φⱼ)     for each j
-```
+$$\sum_i u_i\,a(\varphi_i, \varphi_j) = L(\varphi_j) \quad \text{for each } j$$
 
-Let `Kᵢⱼ = a(φᵢ, φⱼ)` and `Fⱼ = L(φⱼ)`. Then:
+Let $K_{ij} = a(\varphi_i, \varphi_j)$ and $F_j = L(\varphi_j)$. Then:
 
-```
-[K] {u} = {F}
-```
+$$[K]\{u\} = \{F\}$$
 
-Where:
-```
-Kᵢⱼ = ∫₀¹ φᵢ'(x) φⱼ'(x) dx     (for 1D Poisson)
-Fⱼ  = ∫₀¹ f(x) φⱼ(x) dx
-```
+where:
 
-This is **exactly** how every FEA stiffness matrix is derived. The K matrix is the Gram matrix of the basis functions under the bilinear form `a(·,·)`.
+$$K_{ij} = \int_0^1 \varphi_i'(x)\,\varphi_j'(x)\,dx \quad \text{(for 1D Poisson)}$$
+
+$$F_j = \int_0^1 f(x)\,\varphi_j(x)\,dx$$
+
+This is **exactly** how every FEA stiffness matrix is derived. The $K$ matrix is the Gram matrix of the basis functions under the bilinear form $a(\cdot,\cdot)$.
 
 ---
 
 ## Step 4: Computing the Stiffness Matrix Analytically
 
-For uniform P1 (hat functions) with mesh size h:
+For uniform P1 (hat functions) with mesh size $h$:
 
-```
-Kᵢᵢ = ∫ (φᵢ')² dx = 2/h        (two elements share this node)
-Kᵢ,ᵢ₊₁ = ∫ φᵢ' φᵢ₊₁' dx = -1/h  (only one shared element)
-Kᵢⱼ = 0   if |i-j| > 1          (non-overlapping supports)
-```
+$$K_{ii} = \int (\varphi_i')^2\,dx = \frac{2}{h} \quad \text{(two elements share this node)}$$
 
-The stiffness matrix for N-1 interior nodes is **tridiagonal**:
+$$K_{i,i+1} = \int \varphi_i'\,\varphi_{i+1}'\,dx = -\frac{1}{h} \quad \text{(only one shared element)}$$
 
-```
-K = (1/h) * tridiag(-1, 2, -1)
-```
+$$K_{ij} = 0 \quad \text{if } |i-j| > 1 \quad \text{(non-overlapping supports)}$$
 
-This is the FEM discretisation of `-d²/dx²` — it produces the same matrix as the finite difference central difference scheme at a uniform grid! (They coincide for P1 FEM on uniform meshes.)
+The stiffness matrix for $N-1$ interior nodes is **tridiagonal**:
+
+$$K = \frac{1}{h}\,\text{tridiag}(-1,\, 2,\, -1)$$
+
+This is the FEM discretisation of $-d^2/dx^2$ — it produces the same matrix as the finite difference central difference scheme at a uniform grid! (They coincide for P1 FEM on uniform meshes.)
 
 ---
 
@@ -241,10 +223,11 @@ for h, eL2, eH1 in zip(h_vals, errors_L2, errors_H1):
 ```
 
 Expected output:
-- L² error decreases as O(h²) — slope ≈ 2 on log-log plot
-- H¹ error decreases as O(h¹) — slope ≈ 1 on log-log plot
 
-This is Cea's lemma in action: the FEA error in H¹ is proportional to the best approximation error in V_h, which is O(h) for P1 elements.
+- $L^2$ error decreases as $O(h^2)$ — slope ≈ 2 on log-log plot
+- $H^1$ error decreases as $O(h^1)$ — slope ≈ 1 on log-log plot
+
+This is Cea's lemma in action: the FEA error in $H^1$ is proportional to the best approximation error in $V_h$, which is $O(h)$ for P1 elements.
 
 ---
 
@@ -252,13 +235,11 @@ This is Cea's lemma in action: the FEA error in H¹ is proportional to the best 
 
 Subtracting the exact weak form from the discrete one:
 
-```
-a(u - u_h, v_h) = 0    for all v_h ∈ V_h
-```
+$$a(u - u_h,\, v_h) = 0 \quad \text{for all } v_h \in V_h$$
 
-The **error** `e = u - u_h` is **orthogonal** to V_h in the `a(·,·)` inner product. This is the most important property of Galerkin methods.
+The **error** $e = u - u_h$ is **orthogonal** to $V_h$ in the $a(\cdot,\cdot)$ inner product. This is the most important property of Galerkin methods.
 
-Geometric picture: u_h is the **orthogonal projection** of the true solution u onto V_h — in the energy inner product. This guarantees u_h is the best possible approximation to u in V_h (Cea's lemma).
+Geometric picture: $u_h$ is the **orthogonal projection** of the true solution $u$ onto $V_h$ — in the energy inner product. This guarantees $u_h$ is the best possible approximation to $u$ in $V_h$ (Cea's lemma).
 
 ---
 
@@ -281,11 +262,12 @@ def lagrange_P2(xi, node_xi, all_nodes):
     return L
 ```
 
-Convergence rates for P_k elements:
-- L² error: O(h^{k+1})
-- H¹ error: O(h^k)
+Convergence rates for $P_k$ elements:
 
-P2 → H¹ error = O(h²) (vs O(h) for P1). Same mesh, much better accuracy.
+- $L^2$ error: $O(h^{k+1})$
+- $H^1$ error: $O(h^k)$
+
+P2 → $H^1$ error $= O(h^2)$ (vs $O(h)$ for P1). Same mesh, much better accuracy.
 
 ---
 
@@ -293,13 +275,11 @@ P2 → H¹ error = O(h²) (vs O(h) for P1). Same mesh, much better accuracy.
 
 Everything you've learned here applies directly to elasticity. The only change: the bilinear form becomes:
 
-```
-a(u, v) = ∫ ε(v) : D : ε(u) dΩ   (instead of ∫ ∇u·∇v dΩ)
-```
+$$a(u, v) = \int \varepsilon(v) : D : \varepsilon(u)\,d\Omega \quad \text{(instead of } \int \nabla u \cdot \nabla v\,d\Omega\text{)}$$
 
-Where `ε(u) = ½(∇u + ∇uᵀ)` (symmetric gradient = strain tensor).
+where $\varepsilon(u) = \tfrac{1}{2}(\nabla u + \nabla u^T)$ (symmetric gradient = strain tensor).
 
-The basis functions are now vector-valued (each node has DOFs for each spatial direction). The stiffness matrix is assembled the same way: `Kᵢⱼ = a(φᵢ, φⱼ)`. This is exactly what the `B` and `D` matrices compute element by element.
+The basis functions are now vector-valued (each node has DOFs for each spatial direction). The stiffness matrix is assembled the same way: $K_{ij} = a(\varphi_i, \varphi_j)$. This is exactly what the $B$ and $D$ matrices compute element by element.
 
 ---
 
@@ -309,15 +289,15 @@ The basis functions are now vector-valued (each node has DOFs for each spatial d
 
 Then run the convergence code and explain:
 
-> "The L² error converges as O(h²) and H¹ error as O(h). Why does halving h improve L² by 4× but H¹ only by 2×? What determines the convergence rate?"
+> "The $L^2$ error converges as $O(h^2)$ and $H^1$ error as $O(h)$. Why does halving $h$ improve $L^2$ by $4\times$ but $H^1$ only by $2\times$? What determines the convergence rate?"
 
 ---
 
 ## Key Takeaways
 
-- The **Galerkin method**: replace the infinite-dimensional problem with a finite-dimensional one by restricting to V_h = span{φ₁,...,φ_{N-1}}.
-- **Piecewise polynomials** (hat functions) are the natural choice: they are in H¹₀, they are locally supported (sparse K), and they are easy to integrate.
-- `Kᵢⱼ = a(φᵢ, φⱼ)` — the stiffness matrix is the Gram matrix of basis functions under the bilinear form.
-- **Galerkin orthogonality**: the FEA error is orthogonal to V_h in the energy inner product → u_h is the best possible approximation to u in V_h.
-- **Convergence**: P1 → H¹ error O(h), L² error O(h²). P2 → O(h²) in H¹.
-- This entire framework applies to elasticity by replacing the scalar bilinear form with `∫ ε(v):D:ε(u)` — everything else is the same.
+- The **Galerkin method**: replace the infinite-dimensional problem with a finite-dimensional one by restricting to $V_h = \text{span}\{\varphi_1,\ldots,\varphi_{N-1}\}$.
+- **Piecewise polynomials** (hat functions) are the natural choice: they are in $H^1_0$, they are locally supported (sparse $K$), and they are easy to integrate.
+- $K_{ij} = a(\varphi_i, \varphi_j)$ — the stiffness matrix is the Gram matrix of basis functions under the bilinear form.
+- **Galerkin orthogonality**: the FEA error is orthogonal to $V_h$ in the energy inner product → $u_h$ is the best possible approximation to $u$ in $V_h$.
+- **Convergence**: P1 → $H^1$ error $O(h)$, $L^2$ error $O(h^2)$. P2 → $O(h^2)$ in $H^1$.
+- This entire framework applies to elasticity by replacing the scalar bilinear form with $\int \varepsilon(v):D:\varepsilon(u)$ — everything else is the same.

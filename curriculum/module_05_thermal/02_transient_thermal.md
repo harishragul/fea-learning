@@ -4,16 +4,13 @@
 
 So far we've solved steady-state: temperature doesn't change with time. Real problems are often transient: a hot component cooling down, a weld heating up. The governing equation gains a time derivative:
 
-```
-ρ c_p ∂T/∂t - ∇·(k ∇T) = Q
-```
+$$\rho c_p \frac{\partial T}{\partial t} - \nabla\cdot(k\nabla T) = Q$$
 
 FEA discretisation gives:
-```
-[C] {Ṫ} + [K] {T} = {F}
-```
 
-Where `[C]` is the **heat capacity matrix** — the thermal equivalent of the mass matrix in dynamics.
+$$[C]\{\dot{T}\} + [K]\{T\} = \{F\}$$
+
+Where $[C]$ is the **heat capacity matrix** — the thermal equivalent of the mass matrix in dynamics.
 
 ---
 
@@ -41,29 +38,32 @@ def thermal_capacity_lumped(coords, rho, cp, t=1.0):
 
 ## Time Integration Schemes
 
-Given `[C]{Ṫ} + [K]{T} = {F}`, discretise in time with step `dt`:
+Given $[C]\{\dot{T}\} + [K]\{T\} = \{F\}$, discretise in time with step $\Delta t$:
 
-### Explicit (Forward Euler) — θ = 0
-```
-[C] (T_{n+1} - T_n) / dt = F_n - [K] T_n
+### Explicit (Forward Euler) — $\theta=0$
 
-T_{n+1} = T_n + dt * C⁻¹ (F_n - K T_n)
-```
+$$[C]\frac{T_{n+1} - T_n}{\Delta t} = F_n - [K]T_n$$
+
+$$T_{n+1} = T_n + \Delta t\,C^{-1}(F_n - K T_n)$$
+
 - Simple, no system solve per step.
-- **Conditionally stable**: requires `dt < dt_crit ≈ 2*rho*cp*L²/(2k)`.
+- **Conditionally stable**: requires
+
+$$\Delta t < \Delta t_\text{crit} \approx \frac{2\,\rho\,c_p\,L^2}{2k}$$
+
 - Use lumped C (diagonal) so the "solve" is just elementwise division.
 
-### Implicit (Backward Euler) — θ = 1
-```
-([C]/dt + [K]) T_{n+1} = [C]/dt T_n + F_{n+1}
-```
-- Unconditionally stable — any time step works.
+### Implicit (Backward Euler) — $\theta=1$
+
+$$\left(\frac{[C]}{\Delta t} + [K]\right)T_{n+1} = \frac{[C]}{\Delta t}\,T_n + F_{n+1}$$
+
+- Unconditionally stable — any $\Delta t$ works.
 - Requires solving a linear system at each step (but same K structure throughout).
 
-### Crank-Nicolson — θ = 0.5
-```
-([C]/dt + K/2) T_{n+1} = ([C]/dt - K/2) T_n + (F_n + F_{n+1})/2
-```
+### Crank-Nicolson — $\theta=0.5$
+
+$$\left(\frac{[C]}{\Delta t} + \frac{K}{2}\right)T_{n+1} = \left(\frac{[C]}{\Delta t} - \frac{K}{2}\right)T_n + \frac{F_n + F_{n+1}}{2}$$
+
 - Second-order accurate in time.
 - Unconditionally stable.
 - Generally preferred.
@@ -138,8 +138,8 @@ plt.tight_layout(); plt.show()
 
 ## Key Takeaways
 
-- Transient FEA adds a capacity matrix C: `[C]{Ṫ} + [K]{T} = {F}`.
-- Explicit (Forward Euler): no solve per step, but requires tiny dt for stability.
-- Implicit (Backward Euler): solve per step, any dt works — preferred for stiff systems.
+- Transient FEA adds a capacity matrix C: $[C]\{\dot{T}\} + [K]\{T\} = \{F\}$.
+- Explicit (Forward Euler): no solve per step, but requires tiny $\Delta t$ for stability.
+- Implicit (Backward Euler): solve per step, any $\Delta t$ works — preferred for stiff systems.
 - Lumped C (diagonal): makes explicit steps trivial (no matrix inverse). Consistent C is more accurate.
-- Crank-Nicolson (θ=0.5) is the best of both: 2nd-order accurate and unconditionally stable.
+- Crank-Nicolson ($\theta=0.5$) is the best of both: 2nd-order accurate and unconditionally stable.

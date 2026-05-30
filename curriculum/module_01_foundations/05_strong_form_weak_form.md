@@ -14,16 +14,15 @@ FEA lives entirely in the weak form world. Every element stiffness matrix you wi
 
 We'll use the simplest possible PDE as the running example throughout Lessons 1.5–1.7. The **1D Poisson equation** on the interval [0,1]:
 
-```
-Strong form:
-  -d²u/dx² = f(x)   on  0 < x < 1
-  u(0) = 0
-  u(1) = 0
-```
+**Strong form:**
 
-Physical meaning: `u` is the temperature in a rod, `f` is a heat source. This is also the 1D version of structural FEA: `u` is displacement, `f` is body force, `-d²u/dx²` encodes the stiffness.
+$$-\frac{d^2u}{dx^2} = f(x) \quad \text{on } 0 < x < 1$$
 
-**Why is this called the "strong" form?** Because it requires `u` to be twice differentiable at every point — a **strong** regularity requirement. If `f` jumps (say, a localised heat source), then `d²u/dx²` jumps too, which means `u` can't be a smooth classical solution everywhere.
+$$u(0) = 0, \quad u(1) = 0$$
+
+Physical meaning: $u$ is the temperature in a rod, $f(x)$ is a heat source. This is also the 1D version of structural FEA: $u$ is displacement, $f(x)$ is body force, $-d^2u/dx^2$ encodes the stiffness.
+
+**Why is this called the "strong" form?** Because it requires $u$ to be twice differentiable at every point — a **strong** regularity requirement. If $f(x)$ jumps (say, a localised heat source), then $d^2u/dx^2$ jumps too, which means $u$ can't be a smooth classical solution everywhere.
 
 ---
 
@@ -31,101 +30,94 @@ Physical meaning: `u` is the temperature in a rod, `f` is a heat source. This is
 
 ### Step 1: Multiply by a test function
 
-Introduce a **test function** `v(x)` — any smooth function that satisfies `v(0) = v(1) = 0` (same homogeneous BCs as `u`). Multiply both sides of the strong form by `v`:
+Introduce a **test function** $v(x)$ — any smooth function that satisfies $v(0) = v(1) = 0$ (same homogeneous BCs as $u$). Multiply both sides of the strong form by $v(x)$:
 
-```
--v · d²u/dx² = v · f
-```
+$$-v \cdot \frac{d^2u}{dx^2} = v \cdot f$$
 
 ### Step 2: Integrate over the domain
 
-```
--∫₀¹ v · (d²u/dx²) dx = ∫₀¹ v · f dx
-```
+$$-\int_0^1 v \cdot \frac{d^2u}{dx^2}\,dx = \int_0^1 v \cdot f\,dx$$
 
 ### Step 3: Integrate by parts (the key step)
 
-Left side: apply integration by parts — `∫ v u'' dx = [v u']₀¹ - ∫ v' u' dx`
+Left side: apply integration by parts — $\int v\,u''\,dx = [v\,u']_0^1 - \int v'\,u'\,dx$
 
-```
--[v · du/dx]₀¹ + ∫₀¹ (dv/dx)(du/dx) dx = ∫₀¹ v · f dx
-```
+$$-\left[v \cdot \frac{du}{dx}\right]_0^1 + \int_0^1 \frac{dv}{dx}\frac{du}{dx}\,dx = \int_0^1 v \cdot f\,dx$$
 
 ### Step 4: Apply boundary conditions
 
-Since `v(0) = v(1) = 0`, the boundary term `[v · du/dx]₀¹ = 0`. We get:
+Since $v(0) = v(1) = 0$, the boundary term $\left[v \cdot \frac{du}{dx}\right]_0^1 = 0$. We get:
 
-```
-∫₀¹ (dv/dx)(du/dx) dx = ∫₀¹ v · f dx
-```
+$$\int_0^1 \frac{dv}{dx}\frac{du}{dx}\,dx = \int_0^1 v \cdot f\,dx$$
 
-This is the **weak form**. It only involves **first** derivatives of both `u` and `v` — not second derivatives. That's the whole point of the transformation.
+This is the **weak form**. It only involves **first** derivatives of both $u$ and $v$ — not second derivatives. That's the whole point of the transformation.
 
 ---
 
 ## What Just Happened? (The Bridge)
 
-Integration by parts moved one derivative from `u` onto `v`. Instead of requiring `u''` to exist everywhere (strong), we only need `u'` and `v'` to be integrable (weak). The "burden of smoothness" is shared between `u` and `v`.
+Integration by parts moved one derivative from $u$ onto $v$. Instead of requiring $u''$ to exist everywhere (strong), we only need $u'$ and $v'$ to be integrable (weak). The "burden of smoothness" is shared between $u$ and $v$.
 
 **Notation:** the weak form is often written as:
 
-```
-a(u, v) = L(v)    for all v in V
+$$a(u, v) = L(v) \quad \text{for all } v \in V$$
 
 where:
-  a(u, v) = ∫₀¹ u' v' dx      (bilinear form — left-hand side)
-  L(v)    = ∫₀¹ f v dx         (linear form — right-hand side)
-  V = H¹₀(0,1)                  (the function space — see Lesson 1.6)
-```
 
-`a(u,v)` is called the **bilinear form** because it is linear in both `u` and `v`. `L(v)` is called the **linear form** (or linear functional) because it is linear in `v`.
+$$a(u, v) = \int_0^1 u'\,v'\,dx \quad \text{(bilinear form — left-hand side)}$$
+
+$$L(v) = \int_0^1 f\,v\,dx \quad \text{(linear form — right-hand side)}$$
+
+$$V = H^1_0(0,1) \quad \text{(the function space — see Lesson 1.6)}$$
+
+$a(u,v)$ is called the **bilinear form** because it is linear in both $u$ and $v$. $L(v)$ is called the **linear form** (or linear functional) because it is linear in $v$.
 
 ---
 
 ## Types of Boundary Conditions
 
-The integration by parts exposed a boundary term `[v · du/dx]₀¹`. This reveals two fundamentally different types of BCs:
+The integration by parts exposed a boundary term $\left[v \cdot \frac{du}{dx}\right]_0^1$. This reveals two fundamentally different types of BCs:
 
 | Type | Name | Enforcement | How it enters the weak form |
 |------|------|-------------|----------------------------|
-| Prescribed `u` | **Dirichlet (essential)** | Must be built into the function space `V` | Disappears from integrals (boundary term = 0 by construction) |
-| Prescribed `du/dx` | **Neumann (natural)** | Appears automatically in the boundary term | Added to `L(v)` when `du/dx ≠ 0` at boundary |
+| Prescribed $u$ | **Dirichlet (essential)** | Must be built into the function space $V$ | Disappears from integrals (boundary term = 0 by construction) |
+| Prescribed $du/dx$ | **Neumann (natural)** | Appears automatically in the boundary term | Added to $L(v)$ when $du/dx \neq 0$ at boundary |
 
 "Essential" means you must enforce it explicitly (eliminate those DOFs). "Natural" means it is naturally satisfied if you do nothing — it's the default "zero flux" condition.
 
-```
-Neumann BC at x=1: du/dx = q (known flux)
+**Neumann BC at $x=1$:** prescribed flux $\frac{du}{dx} = q$
 
-Weak form becomes:
-  ∫₀¹ u' v' dx = ∫₀¹ f v dx  +  q · v(1)
-                               ↑ this term appears from the boundary term
-```
+The weak form becomes:
+
+$$\int_0^1 u'\,v'\,dx = \int_0^1 f\,v\,dx + q \cdot v(1)$$
+
+The boundary flux term $q \cdot v(1)$ appears automatically from the boundary term in the integration by parts.
 
 ---
 
 ## The Weak Form in 2D (for later)
 
-For the 2D Poisson equation `-∇²u = f` on Ω:
+For the 2D Poisson equation $-\nabla^2 u = f$ on $\Omega$:
 
-```
-Strong form: -∂²u/∂x² - ∂²u/∂y² = f
+**Strong form:**
 
-Weak form: ∫∫_Ω ∇u · ∇v dA = ∫∫_Ω fv dA + ∫_Γ_N (∂u/∂n)v dS
-```
+$$-\frac{\partial^2 u}{\partial x^2} - \frac{\partial^2 u}{\partial y^2} = f$$
 
-For linear elasticity `-∇·σ(u) = b`:
+**Weak form:**
 
-```
-Weak form: ∫∫ ε(u):D:ε(v) dA = ∫∫ b·v dA + ∫_Γ_N t·v dS
-```
+$$\iint_\Omega \nabla u \cdot \nabla v\,dA = \iint_\Omega f\,v\,dA + \int_{\Gamma_N} \frac{\partial u}{\partial n}\,v\,dS$$
 
-This is exactly `∫ Bᵀ D B dV` that you'll see in Modules 2–4. The `B` matrix contains the `ε(v)` terms, `D` is the material matrix.
+For linear elasticity $-\nabla \cdot \sigma(u) = b$:
+
+$$\iint \varepsilon(u) : D : \varepsilon(v)\,dA = \iint b \cdot v\,dA + \int_{\Gamma_N} t \cdot v\,dS$$
+
+This is exactly $\int B^T D B\,dV$ that you'll see in Modules 2–4. The $B$ matrix contains the $\varepsilon(v)$ terms, $D$ is the material matrix.
 
 ---
 
 ## Python: Verify the Weak Form Numerically
 
-Let's verify that the weak form integral equals the strong form integral for a known `u`:
+Let's verify that the weak form integral equals the strong form integral for a known $u$:
 
 ```python
 import numpy as np
@@ -163,9 +155,9 @@ Both sides give the same number — that's the verification: the weak form IS th
 
 ## Why the Weak Form Enables FEA
 
-The strong form: `u''(x)` must exist pointwise — rules out piecewise polynomials (their second derivatives are Dirac deltas at element boundaries!).
+The strong form: $u''(x)$ must exist pointwise — rules out piecewise polynomials (their second derivatives are Dirac deltas at element boundaries!).
 
-The weak form: only `u'(x)` needs to be square-integrable — **piecewise linear functions have this property**. Their derivatives are piecewise constant — no issues at element boundaries in the integral sense.
+The weak form: only $u'(x)$ needs to be square-integrable — **piecewise linear functions have this property**. Their derivatives are piecewise constant — no issues at element boundaries in the integral sense.
 
 This is why FEA uses piecewise polynomials. They live in the weak form world naturally.
 
@@ -185,8 +177,8 @@ Then:
 
 - The **strong form** is the PDE pointwise. Requires high smoothness. Not amenable to piecewise approximations.
 - The **weak form** is derived by multiplying by a test function and integrating by parts. Requires only first derivatives.
-- Integration by parts shifts one derivative from `u` onto `v` — the key step.
-- Result: `a(u,v) = L(v)` for all `v` in the function space `V`.
+- Integration by parts shifts one derivative from $u$ onto $v$ — the key step.
+- Result: $a(u,v) = L(v)$ for all $v$ in the function space $V$.
 - **Dirichlet BCs** are essential: you enforce them by restricting the function space.
-- **Neumann BCs** are natural: they appear automatically as a boundary integral in `L(v)`.
-- The structural FEA stiffness integral `∫ Bᵀ D B dV` is exactly the bilinear form `a(u,v)` for linear elasticity.
+- **Neumann BCs** are natural: they appear automatically as a boundary integral in $L(v)$.
+- The structural FEA stiffness integral $\int B^T D B\,dV$ is exactly the bilinear form $a(u,v)$ for linear elasticity.

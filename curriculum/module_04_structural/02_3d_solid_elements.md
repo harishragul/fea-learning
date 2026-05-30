@@ -8,7 +8,7 @@ For full 3D problems — an engine block, a bone, a wing spar — we need 3D ele
 
 ## 3D Degrees of Freedom
 
-Each node in 3D has 3 DOFs: `[u, v, w]` (x, y, z displacements).
+Each node in 3D has 3 DOFs: $[u, v, w]$ (x, y, z displacements).
 
 | Element | Nodes | DOFs | Accuracy |
 |---------|-------|------|----------|
@@ -67,6 +67,10 @@ def tet4_stiffness(coords, D):
     return V * (B.T @ D @ B)
 ```
 
+The 3D strain vector in Voigt notation has 6 components: $[\varepsilon_x,\ \varepsilon_y,\ \varepsilon_z,\ \gamma_{xy},\ \gamma_{yz},\ \gamma_{xz}]$, and the D matrix is $6\times6$.
+
+The Lamé constants are $\lambda = E\nu/((1+\nu)(1-2\nu))$ and $\mu = E/(2(1+\nu))$.
+
 ---
 
 ## Using scikit-fem for 3D Analysis
@@ -106,7 +110,7 @@ K = elasticity.assemble(basis)
 
 ## Key Takeaways
 
-- In 3D, each node has 3 DOFs. The strain vector has 6 components: `[εx, εy, εz, γxy, γyz, γxz]`. D is 6×6.
+- In 3D, each node has 3 DOFs. The strain vector has 6 components: $[\varepsilon_x, \varepsilon_y, \varepsilon_z, \gamma_{xy}, \gamma_{yz}, \gamma_{xz}]$. D is $6\times6$.
 - Tet4 = 3D version of CST: constant strain, simple to mesh complex geometry, needs many elements.
 - Hex8 = 3D version of Q4: better accuracy per element, preferred for structured geometries.
 - Use scikit-fem or FEniCSx for real 3D problems — never build 3D assembly from scratch in production.

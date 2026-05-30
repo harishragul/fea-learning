@@ -9,9 +9,8 @@ Hooke's law is linear: stress is proportional to strain. But metals yield — pa
 ## The Yield Criterion
 
 The Von Mises yield criterion: material yields when:
-```
-σ_vm = √(σx² - σxσy + σy² + 3τxy²) ≥ σ_yield
-```
+
+$$\sigma_\text{vm} = \sqrt{\sigma_x^2 - \sigma_x\sigma_y + \sigma_y^2 + 3\tau_{xy}^2} \geq \sigma_\text{yield}$$
 
 Below this: elastic (reversible). Above: plastic (permanent deformation + hardening).
 
@@ -19,7 +18,11 @@ Below this: elastic (reversible). Above: plastic (permanent deformation + harden
 
 ## Incremental Plasticity: Return Mapping
 
-The standard algorithm for rate-independent plasticity:
+The standard algorithm for rate-independent plasticity. The trial yield function is
+
+$$f_\text{trial} = |\sigma_\text{trial}| - (\sigma_y + H\alpha)$$
+
+where $\alpha$ is the accumulated plastic strain $\varepsilon^p$ and $H$ is the hardening modulus. If $f_\text{trial} > 0$, the plastic increment is $\Delta\gamma = f_\text{trial}/(E + H)$.
 
 ```python
 def return_mapping_1d(E, sigma_y, H, eps_total, eps_p_prev, alpha_prev):
@@ -80,6 +83,7 @@ plt.legend(); plt.grid(True); plt.show()
 For 2D/3D plasticity, FEniCSx implements return mapping inside a Newton loop. The key: update `eps_p` and `alpha` as internal variables at each integration point.
 
 The structure:
+
 ```python
 # Nonlinear problem with plastic constitutive update
 # 1. Outer Newton loop (equilibrium)
@@ -99,8 +103,8 @@ This is covered in advanced FEniCSx tutorials (dolfinx demos: plasticity).
 
 ## Key Takeaways
 
-- Von Mises yield: material yields when `σ_vm ≥ σ_yield`. Below = elastic. Above = plastic.
-- Return mapping: compute trial (elastic) stress → if outside yield surface → project back.
-- Hardening: yield surface expands with plastic strain (isotropic) or translates (kinematic).
+- Von Mises yield: material yields when $\sigma_\text{vm} \geq \sigma_\text{yield}$. Below = elastic. Above = plastic.
+- Return mapping: compute trial (elastic) stress → if $f_\text{trial} > 0$ → project back with $\Delta\gamma = f_\text{trial}/(E+H)$.
+- Hardening: yield surface expands with plastic strain $\varepsilon^p$ (isotropic) or translates (kinematic); $\alpha$ tracks accumulated $\varepsilon^p$.
 - FEA with plasticity: nonlinear → Newton-Raphson outer loop + return mapping at each Gauss point.
 - Permanent deformation after unloading is the hallmark of plastic response.

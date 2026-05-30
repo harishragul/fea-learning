@@ -50,6 +50,8 @@ sig = (2*mu * sym_grad(basis.interpolate(u))
 # ...
 ```
 
+The bilinear form $a(u,v) = 2\mu\, \text{sym\_grad}(u) : \text{sym\_grad}(v) + \lambda\, (\nabla\cdot u)(\nabla\cdot v)$ is the weak form of linear elasticity, with Lamé constants $\mu = E/(2(1+\nu))$ and $\lambda = E\nu/((1+\nu)(1-2\nu))$.
+
 ---
 
 ## Complete 2D Structural Analysis

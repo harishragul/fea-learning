@@ -124,7 +124,7 @@ u = spsolve(K_cond, f_cond)
 
 ## Key Takeaways
 
-- scikit-fem is deliberately close to math: `BilinearForm` = `∫ a(u,v) dΩ`, `LinearForm` = `∫ L(v) dΩ`.
+- scikit-fem is deliberately close to math: `BilinearForm` $= \int a(u,v)\,d\Omega$, `LinearForm` $= \int L(v)\,d\Omega$.
 - `condense` = Dirichlet BC elimination. `FacetBasis` = integration over boundary for Neumann BCs.
 - Use `ElementVectorH1` for elasticity to get proper vector DOFs.
 - P2 elements give substantially better accuracy than P1 for the same mesh — default to P2 for production.

@@ -2,7 +2,7 @@
 
 ## The Plain-English Hook
 
-A spring is the simplest mechanical element you can imagine: push it, it pushes back. Pull it, it pulls back. The pushback force is proportional to how much you deform it: `F = k δ`. That's Hooke's law, and it's the foundation of every FEA stiffness matrix ever written.
+A spring is the simplest mechanical element you can imagine: push it, it pushes back. Pull it, it pulls back. The pushback force is proportional to how much you deform it: $F = k\,\delta$. That's Hooke's law, and it's the foundation of every FEA stiffness matrix ever written.
 
 Now imagine a structure made of many springs connected end to end or in a network. You need to find how much every connection point (node) moves when you apply forces. That's the 1D spring FEA problem — and it has the exact same structure as a beam, a truss, a 3D solid. Spring networks are the training ground.
 
@@ -12,8 +12,8 @@ Now imagine a structure made of many springs connected end to end or in a networ
 
 A spring element has:
 - 2 nodes: left (node i) and right (node j)
-- 1 DOF per node: axial displacement `u`
-- Stiffness constant `k`
+- 1 DOF per node: axial displacement $u$
+- Stiffness constant $k$
 
 The element equilibrium equation:
 ```
@@ -29,8 +29,8 @@ def spring_stiffness(k):
 ```
 
 **Why is the matrix like this?**
-- If you fix `uj = 0` and pull `ui`, the force at i is `k*ui` (positive, resisting).
-- The force at j is `-k*ui` (negative — j gets pulled toward i).
+- If you fix $u_j = 0$ and pull $u_i$, the force at i is $k u_i$ (positive, resisting).
+- The force at j is $-k u_i$ (negative — j gets pulled toward i).
 - Symmetric because: the force i exerts on j equals and opposes the force j exerts on i.
 
 ---
@@ -44,11 +44,7 @@ Fixed ──[k1]──●──[k2]──● →F
 
 Three nodes, three DOFs. The global stiffness matrix:
 
-```
-K = [k1,   -k1,    0  ]
-    [-k1,  k1+k2, -k2  ]
-    [0,    -k2,    k2  ]
-```
+$$K = \begin{bmatrix} k_1 & -k_1 & 0 \\ -k_1 & k_1+k_2 & -k_2 \\ 0 & -k_2 & k_2 \end{bmatrix}$$
 
 Note how the middle row/column collects contributions from both springs. This is the **assembly** rule: overlapping DOFs sum.
 
@@ -190,14 +186,14 @@ plt.tight_layout(); plt.show()
 
 ## Teach-Back Prompt
 
-> "Explain why the middle row of a 3-spring K matrix has `k1 + k2` on the diagonal. Where does that sum come from? Use the analogy of forces at that node."
+> "Explain why the middle row of a 3-spring K matrix has $k_1 + k_2$ on the diagonal. Where does that sum come from? Use the analogy of forces at that node."
 
 ---
 
 ## Key Takeaways
 
-- A spring element has a 2×2 stiffness matrix `k * [[1,-1],[-1,1]]` — symmetric, singular without BCs.
-- **Assembly** = looping over elements and adding `ke` into the global `K` at the right indices.
+- A spring element has a 2×2 stiffness matrix $k \begin{bmatrix}1&-1\\-1&1\end{bmatrix}$ — symmetric, singular without BCs.
+- **Assembly** = looping over elements and adding $k_e$ into the global $K$ at the right indices.
 - Diagonal entries = sum of spring constants attached to that node. Off-diagonals = negative of shared spring constants.
 - Three methods for BCs: elimination (clean, recommended), penalty (simple), Lagrange multipliers (for complex constraints).
 - Always check equilibrium: `sum(K @ u) ≈ 0` and `reactions + applied forces = 0`.

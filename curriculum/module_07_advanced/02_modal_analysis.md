@@ -8,9 +8,7 @@ Static FEA finds how much a structure bends under a constant load. Dynamic FEA a
 
 ## The Dynamic Equation
 
-```
-[M]{ü} + [C]{u̇} + [K]{u} = {F(t)}
-```
+$$[M]\{\ddot{u}\} + [C]\{\dot{u}\} + [K]\{u\} = \{F(t)\}$$
 
 - M = mass matrix (resists acceleration)
 - C = damping matrix (dissipates energy)
@@ -36,13 +34,11 @@ def bar_mass_lumped(rho, A, L):
 
 ## Modal Analysis: Natural Frequencies
 
-For free vibration (no damping, no forcing): `[M]{ü} + [K]{u} = 0`.
+For free vibration (no damping, no forcing): $[M]\{\ddot{u}\} + [K]\{u\} = 0$.
 
-Assume `{u} = {φ} sin(ωt)`:
+Assume $\{u\} = \{\varphi\}\sin(\omega t)$:
 
-```
-[K]{φ} = ω² [M]{φ}   (generalised eigenvalue problem)
-```
+$$[K]\{\varphi\} = \omega^2[M]\{\varphi\} \quad \text{(generalised eigenvalue problem)}$$
 
 ```python
 from scipy.linalg import eigh
@@ -137,8 +133,8 @@ def newmark_beta(M, C, K, F_history, dt, u0, v0,
 
 ## Key Takeaways
 
-- Modal analysis = generalised eigenvalue problem: `K φ = ω² M φ`.
-- The eigenvalues give natural frequencies; eigenvectors give mode shapes.
+- Modal analysis = generalised eigenvalue problem: $[K]\{\varphi\} = \omega^2[M]\{\varphi\}$.
+- The eigenvalues $\lambda$ give $\omega = \sqrt{\lambda}$ (rad/s); natural frequencies in Hz are $f = \omega/(2\pi)$.
 - Resonance occurs when excitation frequency ≈ natural frequency → amplitudes grow uncontrolled.
-- Newmark-β integration for time-domain: β=0.25, γ=0.5 is unconditionally stable.
+- Newmark-$\beta$ integration for time-domain: $\beta=0.25$, $\gamma=0.5$ is unconditionally stable.
 - Always check the first few natural frequencies before trusting a static FEA result for structures under dynamic loads.

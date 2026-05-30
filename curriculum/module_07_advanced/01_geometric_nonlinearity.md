@@ -2,7 +2,7 @@
 
 ## The Plain-English Hook
 
-All of Module 1–6 assumed **small deformations**: the deformed shape is so close to the undeformed shape that we can write `[K]{u} = {F}` as a linear equation with a constant K. But what about a fishing rod bending into a large arc, or a rubber seal deforming significantly? The geometry changes so much that K itself depends on u — and we have a nonlinear problem.
+All of Module 1–6 assumed **small deformations**: the deformed shape is so close to the undeformed shape that we can write $[K]\{u\} = \{F\}$ as a linear equation with a constant K. But what about a fishing rod bending into a large arc, or a rubber seal deforming significantly? The geometry changes so much that K itself depends on u — and we have a nonlinear problem.
 
 The standard solution: **Newton-Raphson iteration** — make an initial guess, compute residual, improve, repeat until converged.
 
@@ -10,17 +10,20 @@ The standard solution: **Newton-Raphson iteration** — make an initial guess, c
 
 ## The Nonlinear Problem
 
-Nonlinear equilibrium: `R(u) = F_internal(u) - F_external = 0`
+Nonlinear equilibrium:
 
-Where `F_internal = K(u) u` — the stiffness depends on the current displacement.
+$$R(u) = F_\text{int}(u) - F_\text{ext} = 0$$
+
+Where $F_\text{int} = K(u)\,u$ — the stiffness depends on the current displacement.
 
 **Newton-Raphson**:
-1. Start with initial guess `u₀`
-2. Compute residual `R(uₙ) = F_int(uₙ) - F_ext`
-3. Compute tangent stiffness `Kₜ = ∂R/∂u`
-4. Solve: `Kₜ Δu = -R(uₙ)`
-5. Update: `uₙ₊₁ = uₙ + Δu`
-6. Check convergence: `||R|| / ||F_ext|| < tolerance`
+
+1. Start with initial guess $u_0$
+2. Compute residual $R(u_n) = F_\text{int}(u_n) - F_\text{ext}$
+3. Compute tangent stiffness $K_T = \partial R/\partial u$
+4. Solve: $K_T\,\Delta u = -R(u_n)$
+5. Update: $u_{n+1} = u_n + \Delta u$
+6. Check convergence: $\|R\| / \|F_\text{ext}\| < \text{tol}$
 7. Repeat from 2 until converged
 
 ```python
@@ -58,6 +61,10 @@ for step in range(1, n_steps + 1):
 ---
 
 ## Geometric Nonlinearity in FEniCSx
+
+For large deformations the Green-Lagrange strain replaces the small-strain tensor. Starting from the deformation gradient $F = I + \nabla u$, the right Cauchy-Green tensor is $C = F^T F$, and the Green-Lagrange strain is
+
+$$E = \tfrac{1}{2}(C - I)$$
 
 ```python
 from dolfinx import mesh, fem
@@ -101,6 +108,6 @@ F_form = derivative(psi * dx, u, v)   # or write explicitly
 
 - Nonlinear FEA: K depends on u → can't solve directly. Use Newton-Raphson iteration.
 - Residual = internal forces - external forces. NR drives this to zero.
-- Tangent stiffness Kₜ = linearisation of the residual at the current state.
+- Tangent stiffness $K_T = \partial R/\partial u$ — linearisation of the residual at the current state.
 - Load stepping + NR = standard strategy for convergence on highly nonlinear problems.
-- In FEniCSx: use `NonlinearProblem` + `NewtonSolver` with Green-Lagrange strain for large deformation.
+- In FEniCSx: use `NonlinearProblem` + `NewtonSolver` with Green-Lagrange strain $E = \tfrac{1}{2}(C - I)$ for large deformation.

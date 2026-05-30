@@ -98,13 +98,14 @@ for _ in range(5):
 
 ## Convergence Rates
 
-| Element type | Convergence rate (smooth problems) |
-|-------------|-----------------------------------|
-| P1 (linear) | O(h²) — halve h, error ÷ 4 |
-| P2 (quadratic) | O(h³) — halve h, error ÷ 8 |
-| Adaptive P1 | O(N⁻¹) in DOFs — nearly optimal |
+| Element type   | Convergence rate (smooth problems)     |
+|----------------|----------------------------------------|
+| P1 (linear)    | $O(h^2)$: halve h, error /4            |
+| P2 (quadratic) | $O(h^3)$: halve h, error /8            |
+| Adaptive P1    | $O(N^{-1})$ in DOFs, nearly optimal    |
 
 Plotting convergence:
+
 ```python
 n_dofs = []; errors = []
 # ... run with different mesh sizes ...
@@ -125,6 +126,6 @@ plt.title('Convergence Study'); plt.grid(True)
 
 - Adaptive mesh refinement: refine where error is large, coarsen where error is small.
 - Simple error indicator: stress jump across element boundaries.
-- Convergence rate: P1 gives O(h²), P2 gives O(h³). Doubling elements ≠ doubling accuracy.
+- Convergence rate: P1 gives $O(h^2)$, P2 gives $O(h^3)$. Doubling elements ≠ doubling accuracy.
 - Adaptive refinement achieves optimal accuracy per DOF — important for expensive 3D problems.
 - scikit-fem: `m.refined(criterion)` refines specific elements. Repeat until global error < tolerance.

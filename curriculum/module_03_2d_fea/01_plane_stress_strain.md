@@ -16,28 +16,30 @@ Analogy: plane stress = a paper cutout (thin, stress-free through thickness). Pl
 ## The Stress and Strain States
 
 ### Plane Stress (thin plate, free surfaces top and bottom)
-```
-σz  = 0     τxz = 0     τyz = 0
-εz  ≠ 0     (thickness can change)
 
-Active stress: σx, σy, τxy
-Active strain: εx, εy, γxy  (and εz, but no stress)
-```
+$$\sigma_z = 0, \quad \tau_{xz} = 0, \quad \tau_{yz} = 0$$
+
+$$\varepsilon_z \neq 0 \quad \text{(thickness can change)}$$
+
+Active stress: $\sigma_x$, $\sigma_y$, $\tau_{xy}$
+
+Active strain: $\varepsilon_x$, $\varepsilon_y$, $\gamma_{xy}$ (and $\varepsilon_z$, but no stress)
 
 ### Plane Strain (long structure, no out-of-plane strain)
-```
-εz  = 0     γxz = 0     γyz = 0
-σz  ≠ 0     (out-of-plane stress exists)
 
-Active stress: σx, σy, τxy  (and σz, but no strain)
-Active strain: εx, εy, γxy
-```
+$$\varepsilon_z = 0, \quad \gamma_{xz} = 0, \quad \gamma_{yz} = 0$$
+
+$$\sigma_z \neq 0 \quad \text{(out-of-plane stress exists)}$$
+
+Active stress: $\sigma_x$, $\sigma_y$, $\tau_{xy}$ (and $\sigma_z$, but no strain)
+
+Active strain: $\varepsilon_x$, $\varepsilon_y$, $\gamma_{xy}$
 
 ---
 
 ## The D Matrix (Constitutive Matrix)
 
-The 3×3 D matrix relates the 3 active stress components to 3 active strain components.
+The $3\times3$ D matrix relates the 3 active stress components to 3 active strain components.
 
 ### Plane Stress D matrix:
 ```python
@@ -63,6 +65,8 @@ def D_plane_strain(E, nu):
 
 **Key difference**: plane strain is stiffer (larger values) because the material cannot expand in z, so it resists more.
 
+The plane stress D matrix uses the prefactor $E/(1-\nu^2)$, while plane strain uses $E/((1+\nu)(1-2\nu))$.
+
 ---
 
 ## Which to Use?
@@ -76,7 +80,7 @@ def D_plane_strain(E, nu):
 | PCB circuit board | Plane stress |
 | Road tunnel lining | Plane strain |
 
-When in doubt: if thickness << other dimensions → plane stress. If length >> other dimensions → plane strain.
+When in doubt: if thickness $\ll$ other dimensions → plane stress. If length $\gg$ other dimensions → plane strain.
 
 ---
 
@@ -109,8 +113,8 @@ print("Plane strain / Plane stress stiffness ratio:", ratio)
 
 ## Key Takeaways
 
-- **Plane stress**: thin structure, σz = 0. D matrix uses `E/(1-ν²)`. Thickness-free.
-- **Plane strain**: long structure, εz = 0. D matrix uses `E/((1+ν)(1-2ν))`. Stiffer.
-- Both reduce a 3D problem to a 2D problem with 3 stress/strain components: σx, σy, τxy.
+- **Plane stress**: thin structure, $\sigma_z = 0$. D matrix uses $E/(1-\nu^2)$. Thickness-free.
+- **Plane strain**: long structure, $\varepsilon_z = 0$. D matrix uses $E/((1+\nu)(1-2\nu))$. Stiffer.
+- Both reduce a 3D problem to a 2D problem with 3 stress/strain components: $\sigma_x$, $\sigma_y$, $\tau_{xy}$.
 - The D matrix is the material's "translation table" between strain and stress.
 - Choosing wrong between plane stress and plane strain gives the wrong stiffness and wrong stress results.

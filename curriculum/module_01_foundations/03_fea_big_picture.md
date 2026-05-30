@@ -41,44 +41,41 @@ The total number of unknowns = (number of nodes) × (DOFs per node).
 
 Inside each element, the displacement is approximated as:
 
-```
-u(x) = N₁(x) u₁ + N₂(x) u₂ + ... = [N]{uₑ}
-```
+$$u(x) = N_1(x)\, u_1 + N_2(x)\, u_2 + \cdots = [N]\{u_e\}$$
 
-The `Nᵢ(x)` are **shape functions** — they equal 1 at node i and 0 at all other nodes. They "blend" smoothly between nodal values.
+The $N_i(x)$ are **shape functions** — they equal 1 at node $i$ and 0 at all other nodes. They "blend" smoothly between nodal values.
 
-For a 2-node bar element of length L:
-```
-N₁(x) = 1 - x/L      (1 at left node, 0 at right node)
-N₂(x) = x/L          (0 at left node, 1 at right node)
-```
+For a 2-node bar element of length $L$:
+
+$$N_1(x) = 1 - x/L \qquad \text{(1 at left node, 0 at right node)}$$
+
+$$N_2(x) = x/L \qquad \text{(0 at left node, 1 at right node)}$$
 
 This is just linear interpolation. You already know how to do this.
 
 ### Step 3: Derive Element Stiffness Matrices
 
-For each element, the stiffness matrix `ke` is derived from the variational principle:
+For each element, the stiffness matrix $k_e$ is derived from the variational principle:
 
-```
-ke = ∫ Bᵀ D B dV
-```
+$$k_e = \int B^T D B \, dV$$
 
 Where:
-- `B` = the **B matrix** (strain-displacement matrix) = derivatives of shape functions
-- `D` = the **D matrix** (constitutive/material matrix) = E for 1D, or the 3×3/6×6 elasticity tensor for 2D/3D
+- $B$ = the **B matrix** (strain-displacement matrix) = derivatives of shape functions
+- $D$ = the **D matrix** (constitutive/material matrix) = $E$ for 1D, or the $3\times3$/$6\times6$ elasticity tensor for 2D/3D
 
 For a 1D bar element:
-```
-B = dN/dx = [-1/L, 1/L]    (strain = du/dx ≈ (u₂-u₁)/L)
-D = E                       (Hooke's law: σ = E ε)
-ke = ∫ BᵀEB A dx = (EA/L) * [[1,-1],[-1,1]]
-```
+
+$$B = dN/dx = [-1/L,\ 1/L] \qquad \text{(strain = } du/dx \approx (u_2-u_1)/L\text{)}$$
+
+$$D = E \qquad \text{(Hooke's law: } \sigma = E\varepsilon\text{)}$$
+
+$$k_e = \int B^T E B\, A\, dx = \frac{EA}{L} \begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$$
 
 This is the element stiffness matrix. Every element contributes one of these.
 
 ### Step 4: Assemble the Global Stiffness Matrix
 
-Each element's `ke` is a small matrix. Assembly adds them all into the global `K`:
+Each element's $k_e$ is a small matrix. Assembly adds them all into the global $K$:
 
 ```
 for each element e:
@@ -99,7 +96,7 @@ for elem in elements:
 
 ### Step 5: Apply Boundary Conditions and Solve
 
-Before solving, the system `K u = F` is **singular** (K has no inverse) because the structure can move freely. Boundary conditions remove the rigid body modes:
+Before solving, the system $K u = F$ is **singular** (K has no inverse) because the structure can move freely. Boundary conditions remove the rigid body modes:
 
 **Dirichlet BC** (prescribed displacement): fix some DOFs to known values (usually 0).
 - Remove the corresponding rows and columns from K and F.
@@ -117,7 +114,7 @@ u_f  = np.linalg.solve(K_ff, F_f)
 
 ### Step 6: Post-Process
 
-From the nodal displacements `u`, recover physical quantities:
+From the nodal displacements $u$, recover physical quantities:
 
 ```python
 # Strain at element level
@@ -223,7 +220,7 @@ Then:
 ## Key Takeaways
 
 - FEA discretises a continuous field into nodal unknowns connected by **shape functions**.
-- The core operation: `ke = ∫ Bᵀ D B dV` — this maps displacements to strains (B), strains to stresses (D), then integrates to get stiffness.
+- The core operation: $k_e = \int B^T D B \, dV$ — this maps displacements to strains ($B$), strains to stresses ($D$), then integrates to get stiffness.
 - Assembly is just index-based summation: each element contributes to the rows/columns of its nodes.
 - Boundary conditions make K invertible; without them, the problem has no unique solution.
-- Post-processing (stress recovery) uses `σ = D B u` at the element level.
+- Post-processing (stress recovery) uses $\boldsymbol{\sigma} = D B u$ at the element level.

@@ -14,24 +14,22 @@ Think of it like a mosaic. A mosaic can reproduce any painting, even the Mona Li
 
 The physics you want to solve — how a solid deforms under load — is governed by partial differential equations (PDEs). For a linear elastic solid:
 
-```
-∇·σ + b = 0      (equilibrium: forces balance everywhere)
-σ = C : ε        (material law: stress proportional to strain)
-ε = ½(∇u + ∇uᵀ) (kinematics: strain from displacement)
-```
+$$-\nabla \cdot \boldsymbol{\sigma} + \mathbf{b} = 0 \qquad \text{(equilibrium: forces balance everywhere)}$$
+
+$$\boldsymbol{\sigma} = \mathbf{C} : \boldsymbol{\varepsilon} \qquad \text{(material law: stress proportional to strain)}$$
+
+$$\boldsymbol{\varepsilon} = \tfrac{1}{2}(\nabla\mathbf{u} + \nabla\mathbf{u}^T) \qquad \text{(kinematics: strain from displacement)}$$
 
 These are the **governing equations** of solid mechanics. Solving them analytically works only for very simple shapes (uniform bars, infinite plates). For anything real, we need FEA.
 
 FEA converts these PDEs into a linear algebra problem:
 
-```
-[K] {u} = {F}
-```
+$$[K] \{u\} = \{F\}$$
 
 where:
-- `K` is the **global stiffness matrix** — encodes how stiff the structure is
-- `u` is the **displacement vector** — what we want (how much each point moves)
-- `F` is the **force vector** — the loads applied
+- $K$ is the **global stiffness matrix** — encodes how stiff the structure is
+- $u$ is the **displacement vector** — what we want (how much each point moves)
+- $F$ is the **force vector** — the loads applied
 
 This is a system of linear equations. NumPy can solve it in microseconds.
 
@@ -122,5 +120,5 @@ This is, literally, a truss FEA model of a bike frame. You'll build the code ver
 - FEA converts a hard continuous PDE problem into a manageable discrete linear algebra problem.
 - The trick is dividing a complex shape into many simple **elements** — the mosaic idea.
 - Every FEA problem follows the same six-step pipeline: mesh → element stiffness → assembly → BCs → solve → post-process.
-- The result is `[K]{u} = {F}` — solve for displacements, then recover stresses.
+- The result is $[K]\{u\} = \{F\}$ — solve for displacements, then recover stresses.
 - FEA gives approximate answers that converge to the exact solution as the mesh gets finer.

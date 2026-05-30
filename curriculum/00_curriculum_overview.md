@@ -66,8 +66,8 @@ Before writing a single stiffness matrix, Module 1 builds the mathematical bedro
 | Lesson | Concept | Why it matters |
 | ------ | ------- | -------------- |
 | 1.5 | Strong form → Weak form (integration by parts) | Explains why FEA uses integrals, not pointwise equations |
-| 1.6 | L², H¹, Sobolev spaces, Hilbert spaces, Lax-Milgram | Defines what "solution" means; why displacements are C⁰ but stresses can jump |
-| 1.7 | Galerkin method, hat functions, P1/P2, convergence O(hᵏ) | Derives the stiffness matrix from first principles; explains mesh refinement |
+| 1.6 | $L^2$, $H^1$, Sobolev spaces, Hilbert spaces, Lax-Milgram | Defines what "solution" means; why displacements are $C^0$ but stresses can jump |
+| 1.7 | Galerkin method, hat functions, P1/P2, convergence $O(h^k)$ | Derives the stiffness matrix from first principles; explains mesh refinement |
 
 ## Where Each Module Fits in the Pipeline
 

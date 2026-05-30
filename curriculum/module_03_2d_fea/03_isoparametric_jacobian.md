@@ -4,7 +4,7 @@
 
 The CST lives in real (x,y) space. But what if the element is distorted — not a nice right triangle, but a skewed, oddly-shaped one? Deriving B matrices in real coordinates for every possible shape is a nightmare.
 
-The **isoparametric formulation** solves this elegantly: map every element to a single standard reference element in natural coordinates (ξ, η). Derive everything once on the reference element. Then use the mapping (the **Jacobian**) to transform to real space.
+The **isoparametric formulation** solves this elegantly: map every element to a single standard reference element in natural coordinates $(\xi, \eta)$. Derive everything once on the reference element. Then use the mapping (the **Jacobian**) to transform to real space.
 
 Think of it like projection maps. A Mercator map of Earth distorts areas — Greenland looks huge. But if you know the distortion function (the Jacobian), you can convert correctly between map coordinates and real distances. FEA elements do the same thing.
 
@@ -12,9 +12,9 @@ Think of it like projection maps. A Mercator map of Earth distorts areas — Gre
 
 ## Natural Coordinates
 
-For a quadrilateral element, we define reference coordinates ξ ∈ [-1,1], η ∈ [-1,1].
+For a quadrilateral element, we define reference coordinates $\xi \in [-1,1]$, $\eta \in [-1,1]$.
 
-The standard reference quad has nodes at corners (±1, ±1):
+The standard reference quad has nodes at corners $(\pm1, \pm1)$:
 ```
 (-1,+1) ─── (+1,+1)
    |              |
@@ -25,10 +25,9 @@ The standard reference quad has nodes at corners (±1, ±1):
 
 The **isoparametric** idea: use the **same** shape functions to map coordinates AND interpolate the field:
 
-```
-x(ξ,η) = Σ Nᵢ(ξ,η) * xᵢ    (geometry mapping)
-u(ξ,η) = Σ Nᵢ(ξ,η) * uᵢ    (field interpolation)
-```
+$$x(\xi,\eta) = \sum_i N_i(\xi,\eta)\, x_i \qquad \text{(geometry mapping)}$$
+
+$$u(\xi,\eta) = \sum_i N_i(\xi,\eta)\, u_i \qquad \text{(field interpolation)}$$
 
 "Iso" = same. Same shape functions for geometry and physics.
 
@@ -64,12 +63,9 @@ def Q4_shape_function_derivatives(xi, eta):
 
 ## The Jacobian
 
-The Jacobian J maps derivatives from natural to real coordinates:
+The Jacobian $J$ maps derivatives from natural to real coordinates:
 
-```
-J = [∂x/∂ξ  ∂y/∂ξ]  =  [dN/dξ] @ [x_nodes, y_nodes]
-    [∂x/∂η  ∂y/∂η]     [dN/dη]
-```
+$$J = \begin{bmatrix} \partial x/\partial\xi & \partial y/\partial\xi \\ \partial x/\partial\eta & \partial y/\partial\eta \end{bmatrix} = \begin{bmatrix} dN/d\xi \\ dN/d\eta \end{bmatrix} [x_\text{nodes},\ y_\text{nodes}]$$
 
 ```python
 def compute_jacobian(xi, eta, coords):
@@ -83,11 +79,9 @@ def compute_jacobian(xi, eta, coords):
     return J, detJ
 ```
 
-Then chain rule: to get `dN/dx` (needed for B matrix), invert J:
-```
-[dN/dx]   = J⁻¹ @ [dN/dξ]
-[dN/dy]            [dN/dη]
-```
+Then the chain rule: to get $dN/dx$ (needed for B matrix), invert $J$:
+
+$$\begin{bmatrix} dN/dx \\ dN/dy \end{bmatrix} = J^{-1} \begin{bmatrix} dN/d\xi \\ dN/d\eta \end{bmatrix}$$
 
 ---
 
@@ -118,14 +112,13 @@ def Q4_B_matrix(xi, eta, coords):
 
 ## Key Insight: Why the Jacobian Matters
 
-The determinant of J is the **ratio of real area to reference area**. When integrating over the real element:
+The determinant of $J$ is the **ratio of real area to reference area**. When integrating over the real element:
 
-```
-∫∫_real f dA = ∫₋₁¹ ∫₋₁¹ f(ξ,η) |det J| dξ dη
-```
+$$\iint_\text{real} f\, dA = \int_{-1}^{1}\int_{-1}^{1} f(\xi,\eta)\, |\det J|\, d\xi\, d\eta$$
 
-If `det J > 0`: the element mapping is valid.
-If `det J ≤ 0`: the element is inverted or degenerate — **this is a serious mesh quality error**.
+If $\det J > 0$: the element mapping is valid.
+
+If $\det J \leq 0$: the element is inverted or degenerate — **this is a serious mesh quality error**.
 
 ---
 
@@ -138,7 +131,7 @@ If `det J ≤ 0`: the element is inverted or degenerate — **this is a serious 
 ## Key Takeaways
 
 - Isoparametric: use the **same shape functions** for both geometry mapping and field interpolation.
-- Natural coordinates (ξ, η) ∈ [-1,1] map every quad to a standard reference square.
-- The Jacobian J transforms derivatives from natural to real coordinates: `dN/dx = J⁻¹ dN/dξ`.
-- `det(J) > 0` everywhere inside an element is required for a valid mesh. Negative det = inverted element.
+- Natural coordinates $(\xi, \eta) \in [-1,1]$ map every quad to a standard reference square.
+- The Jacobian $J$ transforms derivatives from natural to real coordinates: $dN/dx = J^{-1}\, dN/d\xi$.
+- $\det(J) > 0$ everywhere inside an element is required for a valid mesh. Negative $\det J$ = inverted element.
 - Q4 has varying B (not constant like CST) → strain varies within the element → higher accuracy per element.

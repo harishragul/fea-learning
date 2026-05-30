@@ -8,19 +8,17 @@ Compute the stress concentration factor (SCF) for a plate with a central circula
 
 ## Theory: Kirsch's Solution
 
-For an infinite plate with a circular hole of radius `a`, under remote stress `σ₀`:
+For an infinite plate with a circular hole of radius $a$, under remote stress $\sigma_0$:
 
-Maximum stress at the hole edge (θ = 90°):
-```
-σ_max = 3 * σ₀
-```
+Maximum stress at the hole edge ($\theta = 90°$):
 
-Stress concentration factor: `Kt = σ_max / σ₀ = 3`
+$$\sigma_\text{max} = 3\sigma_0$$
 
-For a finite-width plate (width W), the correction factor is:
-```
-Kt_finite ≈ Kt_infinite * (1 - 2a/W + ...)
-```
+Stress concentration factor: $K_t = \sigma_\text{max}/\sigma_0 = 3$
+
+For a finite-width plate (width $W$), the correction factor is:
+
+$$K_{t,\text{finite}} \approx K_{t,\text{infinite}}\left(1 - \frac{2a}{W} + \cdots\right)$$
 
 ---
 
@@ -85,13 +83,13 @@ Plot SCF vs. number of elements. At what mesh size does the result converge to w
 
 ## Expected Results
 
-| Mesh refinement | Elements near hole | SCF |
-|----------------|-------------------|-----|
-| Coarse (lc=2mm) | ~50 | ~2.7 |
-| Medium (lc=1mm) | ~200 | ~2.85 |
-| Fine (lc=0.5mm) | ~800 | ~2.95 |
-| Very fine (lc=0.25mm) | ~3000 | ~2.99 |
-| Kirsch (analytical) | ∞ | 3.0 |
+| Mesh refinement        | Elements near hole | SCF   |
+|------------------------|--------------------|-------|
+| Coarse (lc=2mm)        | ~50                | ~2.7  |
+| Medium (lc=1mm)        | ~200               | ~2.85 |
+| Fine (lc=0.5mm)        | ~800               | ~2.95 |
+| Very fine (lc=0.25mm)  | ~3000              | ~2.99 |
+| Kirsch (analytical)    | inf                | 3.0   |
 
 ---
 
@@ -100,5 +98,5 @@ Plot SCF vs. number of elements. At what mesh size does the result converge to w
 1. gmsh mesh with visible refinement near hole
 2. Von Mises stress contour plot (full plate, and zoomed at hole)
 3. SCF vs. mesh size convergence plot
-4. Discussion: why is the stress highest at θ = 90°? What happens at θ = 0°?
+4. Discussion: why is the stress highest at $\theta = 90°$? What happens at $\theta = 0°$?
 5. Extension: what happens if the hole is off-centre?

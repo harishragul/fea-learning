@@ -42,9 +42,8 @@ print("Sum of all forces (should ≈ 0):", np.sum(reactions + applied_F))
 ## Step 3: Element Strains and Stresses
 
 For each element, the stress is:
-```
-σ = E * ε = E * B @ u_element
-```
+
+$$\sigma = E \varepsilon = E \cdot B\, u_\text{element}$$
 
 For a 1D bar:
 ```python
@@ -191,6 +190,6 @@ plt.title('Mesh Convergence'); plt.legend(); plt.grid(True); plt.show()
 
 - Post-processing order: displacements → reactions (equilibrium check) → element strains/stresses → safety factor.
 - Reaction = `(K @ u)[constrained_dof]`. Equilibrium check: reactions + applied forces = 0 in every direction.
-- Element stress for truss: project displacements onto bar axis, divide by length (strain), multiply by E (stress), multiply by A (force).
+- Element stress for truss: project displacements onto bar axis, divide by length (strain $\varepsilon$), multiply by $E$ (stress $\sigma$), multiply by $A$ (force).
 - Visualise with colour: red = tension, blue = compression. This makes load paths instantly visible.
 - Always run a convergence study: halve the element size and check if the answer stops changing.

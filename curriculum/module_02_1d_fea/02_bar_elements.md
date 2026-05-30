@@ -12,45 +12,35 @@ The bar element is the 1D version of the full FEA pipeline: it has shape functio
 
 ### Step 1: Displacement field
 
-A 2-node bar element spans `x ∈ [0, L]`. The displacement `u(x)` is approximated by linear interpolation between the two nodal values `u1` (at x=0) and `u2` (at x=L):
+A 2-node bar element spans $x \in [0, L]$. The displacement $u(x)$ is approximated by linear interpolation between the two nodal values $u_1$ (at $x=0$) and $u_2$ (at $x=L$):
 
-```
-u(x) = N1(x) u1 + N2(x) u2
+$$u(x) = N_1(x)\,u_1 + N_2(x)\,u_2$$
 
-N1(x) = 1 - x/L    (1 at left, 0 at right)
-N2(x) = x/L        (0 at left, 1 at right)
-```
+$$N_1(x) = 1 - \frac{x}{L} \quad \text{(1 at left, 0 at right)}$$
 
-In matrix form: `u(x) = [N]{ue}` where `{ue} = [u1, u2]ᵀ`.
+$$N_2(x) = \frac{x}{L} \quad \text{(0 at left, 1 at right)}$$
+
+In matrix form: $u(x) = [N]\{u_e\}$ where $\{u_e\} = [u_1,\, u_2]^T$.
 
 ### Step 2: Strain-displacement (B matrix)
 
 Axial strain = derivative of displacement:
-```
-ε = du/dx = dN1/dx * u1 + dN2/dx * u2
-         = (-1/L) u1 + (1/L) u2
-         = B {ue}
 
-B = [-1/L,  1/L]       (1×2 matrix — 1 strain component, 2 DOFs)
-```
+$$\varepsilon = \frac{du}{dx} = \frac{dN_1}{dx}\,u_1 + \frac{dN_2}{dx}\,u_2 = -\frac{1}{L}\,u_1 + \frac{1}{L}\,u_2 = [B]\{u_e\}$$
+
+$$[B] = \left[-\frac{1}{L},\;\frac{1}{L}\right] \quad \text{(1×2 matrix — 1 strain component, 2 DOFs)}$$
 
 ### Step 3: Stress (D matrix)
 
-Hooke's law in 1D: `σ = E ε` so `D = E` (scalar for 1D bar).
+Hooke's law in 1D: $\sigma = E\,\varepsilon$, so $D = E$ (scalar for 1D bar).
 
 ### Step 4: Element stiffness matrix
 
-```
-ke = ∫₀ᴸ BᵀDB A dx = ∫₀ᴸ Bᵀ E B A dx
+$$k_e = \int_0^L B^T D B\, A\,dx = \int_0^L B^T E B\, A\,dx$$
 
-   = A E ∫₀ᴸ [-1/L]ᵀ [-1/L, 1/L] dx
-              [1/L]
+$$= A E \int_0^L \begin{bmatrix}-1/L \\ 1/L\end{bmatrix} \begin{bmatrix}-1/L & 1/L\end{bmatrix} dx = \frac{AE}{L} \begin{bmatrix}1 & -1 \\ -1 & 1\end{bmatrix}$$
 
-   = AE/L * [[1, -1],   (same as spring with k = EA/L)
-              [-1,  1]]
-```
-
-**Insight**: A bar is just a spring with `k = EA/L`. Young's modulus E times cross-section area A divided by length L. Stiffer material, larger area, shorter bar → higher stiffness.
+**Insight**: A bar is just a spring with $k = EA/L$. Young's modulus $E$ times cross-section area $A$ divided by length $L$. Stiffer material, larger area, shorter bar → higher stiffness.
 
 ```python
 def bar_stiffness(E, A, L):
@@ -66,7 +56,7 @@ def bar_stiffness(E, A, L):
 
 If a bar is non-uniform (varying cross-section or material), divide it into multiple elements:
 
-```
+```text
 Fixed ─[E1,A1,L1]─●─[E2,A2,L2]─●─[E3,A3,L3]─● → F
        elem 1    n1    elem 2    n2    elem 3   n3
 ```
@@ -170,14 +160,14 @@ plt.tight_layout(); plt.show()
 
 ## Teach-Back Prompt
 
-> "Derive the bar stiffness matrix from scratch — without looking at this file. Start from `ε = du/dx`, write out B, then evaluate the integral `∫ BᵀEB A dx`. What do you get?"
+> "Derive the bar stiffness matrix from scratch — without looking at this file. Start from $\varepsilon = du/dx$, write out $B$, then evaluate the integral $\int B^T E B\, A\,dx$. What do you get?"
 
 ---
 
 ## Key Takeaways
 
-- A bar element has `ke = (EA/L) * [[1,-1],[-1,1]]` — same form as a spring, with effective stiffness `k = EA/L`.
-- The B matrix for a linear bar is `[-1/L, 1/L]` — constant strain (no variation within element).
+- A bar element has $k_e = (EA/L)\begin{bmatrix}1&-1\\-1&1\end{bmatrix}$ — same form as a spring, with effective stiffness $k = EA/L$.
+- The B matrix for a linear bar is $[-1/L,\; 1/L]$ — constant strain (no variation within element).
 - Constant strain means: for a bar under varying load, you need multiple short elements to capture the variation.
-- Stress recovery: `σ = E * B @ u_element` — works at the element level, not node level.
-- Stepped bars: just use different E, A, L per element — the assembly algorithm doesn't change.
+- Stress recovery: $\sigma = E \cdot [B]\{u_e\}$ — works at the element level, not node level.
+- Stepped bars: just use different $E$, $A$, $L$ per element — the assembly algorithm doesn't change.

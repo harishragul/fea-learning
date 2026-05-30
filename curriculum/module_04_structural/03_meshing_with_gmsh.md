@@ -122,7 +122,7 @@ print(m)
 ## Key Takeaways
 
 - gmsh workflow: add points → lines → surfaces → volumes → mesh. Physical groups label boundaries for BCs.
-- `meshSize` controls local element size. Smaller near stress concentrations.
+- `meshSize` controls local element size ($lc$, $lc\_\text{hole}$, etc.). Smaller near stress concentrations.
 - Physical groups are **mandatory** for FEniCSx/scikit-fem to identify where to apply BCs.
 - Mesh quality: avoid thin slivers. Check with `gmsh.model.mesh.check()` or `checkMesh` equivalents.
 - Always visualise the mesh before running FEA: `gmsh.fltk.run()` opens the GUI.

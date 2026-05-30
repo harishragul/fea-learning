@@ -10,7 +10,7 @@ Model a simplified aluminium heat sink cooling a power electronics component. Fi
 
 **Geometry:** Base plate 50mm × 50mm × 3mm. Three fins, each 50mm × 20mm × 2mm.
 **Heat source:** 10W uniformly distributed over the 20mm × 20mm base contact area.
-**Convection:** h = 25 W/m²·K (natural convection), T_ambient = 25°C on all fin surfaces and top of base.
+**Convection:** $h = 25\ \text{W/m}^2\text{K}$ (natural convection), $T_\text{amb} = 25°\text{C}$ on all fin surfaces and top of base; boundary flux $q = h(T - T_\infty)$.
 **Material:** Aluminium, k = 200 W/m·K
 
 ---
@@ -29,7 +29,7 @@ Model a cross-section (fin + base) in 2D with effective BC:
    ░░ heat source ░░    ← bottom: prescribed heat flux q = P/(A_contact)
 ```
 
-Governing equation: `−∇·(k ∇T) = 0` with heat flux at base and convection at surfaces.
+Governing equation: $-\nabla\cdot(k\nabla T) = Q$ (with $Q=0$ in the fin, heat flux at base and convection at surfaces).
 
 ```python
 # FEniCSx formulation
@@ -47,7 +47,7 @@ Use gmsh to build the 3D heat sink geometry. Run steady-state thermal FEA.
 Key outputs:
 - Maximum temperature (junction temperature Tj)
 - Temperature distribution along fin height
-- Thermal resistance R_th = (Tj - T_amb) / P
+- Thermal resistance $R_\text{th} = (T_j - T_\text{amb})/P$
 
 ### Task 3: Parametric Fin Study
 
@@ -76,11 +76,11 @@ plt.legend(); plt.grid(True); plt.show()
 
 ## Expected Results
 
-| Fin height | Tj | R_th |
-|-----------|-----|------|
-| 10 mm | ~95°C | 7.0 K/W |
-| 20 mm | ~78°C | 5.3 K/W |
-| 30 mm | ~71°C | 4.6 K/W |
+| Fin height | $T_j$  | $R_\text{th}$ |
+|------------|--------|---------------|
+| 10 mm      | ~95°C  | 7.0 K/W       |
+| 20 mm      | ~78°C  | 5.3 K/W       |
+| 30 mm      | ~71°C  | 4.6 K/W       |
 
 ---
 

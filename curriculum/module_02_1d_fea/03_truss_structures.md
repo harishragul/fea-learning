@@ -17,15 +17,15 @@ Local:  [u1_local, u2_local]       (axial only)
 Global: [u1x, u1y, u2x, u2y]      (x and y for both nodes)
 ```
 
-The local displacement `u_local` is the component of global displacement along the bar axis:
-```
-u1_local = u1x * cos(θ) + u1y * sin(θ)
-u2_local = u2x * cos(θ) + u2y * sin(θ)
-```
+The local displacement $u_\text{local}$ is the component of global displacement along the bar axis:
 
-Where θ is the angle of the bar measured from the positive x-axis.
+$$u_{1,\text{local}} = u_{1x}\cos\theta + u_{1y}\sin\theta$$
 
-In matrix form: `{u_local} = [L] {u_global}` where L is the 2×4 transformation matrix.
+$$u_{2,\text{local}} = u_{2x}\cos\theta + u_{2y}\sin\theta$$
+
+Where $\theta$ is the angle of the bar measured from the positive x-axis.
+
+In matrix form: $\{u_\text{local}\} = [L]\{u_\text{global}\}$ where $L$ is the $2\times4$ transformation matrix.
 
 ---
 
@@ -66,7 +66,7 @@ def truss_element_stiffness(E, A, x1, y1, x2, y2):
 
 ## Assembly for a 2D Truss
 
-Each element connects 2 nodes. In global indexing, node `i` has DOFs `[2i, 2i+1]` (x and y).
+Each element connects 2 nodes. In global indexing, node $i$ has DOFs $[2i,\ 2i+1]$ (x and y).
 
 ```python
 def global_dofs(node_i, node_j):
@@ -187,7 +187,7 @@ plt.tight_layout(); plt.show()
 ## Key Takeaways
 
 - 2D truss elements have 4 DOFs (2 per node: x and y) — the 4×4 global stiffness matrix accounts for both.
-- The transformation from local to global uses `c = cos(θ)`, `s = sin(θ)` where θ is the bar angle.
-- DOF numbering convention: node `i` → DOFs `[2i, 2i+1]`. Stick to this consistently.
-- Member forces: project global displacements onto the bar axis, compute strain, then `σ = E ε` and `F = σ A`.
+- The transformation from local to global uses $c = \cos\theta$, $s = \sin\theta$ where $\theta$ is the bar angle.
+- DOF numbering convention: node $i$ → DOFs $[2i,\ 2i+1]$. Stick to this consistently.
+- Member forces: project global displacements onto the bar axis, compute strain, then $\sigma = E\varepsilon$ and $F = \sigma A$.
 - Always check: sum of applied forces + reactions = 0 in both x and y.
